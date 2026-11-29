@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.log
+
+# Binaries are hosted on GitHub Releases, not in Git history.
+releases/**/*.exe
+releases/**/*.partial

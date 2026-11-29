@@ -1,0 +1,1 @@
+b6d6706aa9bba7eca7982870a92def8ac2a1e2548d31003501c3dcc55ad24c01  LogCatch-1.12.0-win-x64.exe

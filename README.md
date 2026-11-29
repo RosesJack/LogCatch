@@ -2,6 +2,16 @@
 
 Windows 桌面设备日志工作台，使用 Electron + SQLite 工作线程。Android 通过 ADB logcat，HarmonyOS NEXT 通过 HDC HiLog。中文界面，完全本地存储。
 
+## 下载 Windows 应用
+
+| 版本 | 发布日期（北京时间） | 平台 | 下载 |
+| --- | --- | --- | --- |
+| **v1.12.0** | **2026-11-29** | Windows x64，免安装，358.85 MiB | [下载 LogCatch 1.12.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.12.0/LogCatch-1.12.0-win-x64.exe) |
+
+[发布说明与产物目录](releases/v1.12.0/README.md) · [所有版本](https://github.com/RosesJack/LogCatch/releases) · [下载 SHA-256 校验值](https://github.com/RosesJack/LogCatch/releases/download/v1.12.0/SHA256SUMS.txt)
+
+产物统一放在本地 `releases/v<版本号>/`，包含 EXE、版本清单和校验值。GitHub 上的 EXE 由 Releases 托管，不提交进源码仓库，避免超过 [GitHub 普通文件 100 MiB 限制](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)。
+
 ## 运行
 
 需要 Node.js 22.12 或以上。
@@ -24,7 +34,9 @@ npm start
 npm run pack
 ```
 
-输出 `dist/LogCatch-1.0.0.exe`。首次打包还需要下载 Electron 和打包工具。
+输出 `dist/LogCatch-<版本>.exe`，并自动整理到 `releases/v<版本>/`，生成带日期、版本号、文件大小与 SHA-256 的发布说明和清单。首次打包还需要下载 Electron 和打包工具。
+
+已有构建可运行 `npm run prepare-release` 重新整理。维护者可运行 `node scripts/publish-release.cjs` 准备 GitHub 草稿 Release；检查后运行 `node scripts/publish-release.cjs --publish` 上传并发布。脚本使用 Git 凭据管理器，不在仓库保存访问令牌。
 
 ## 设备连接
 

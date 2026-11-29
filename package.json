@@ -9,7 +9,9 @@
     "start": "electron .",
     "test": "node --test test/*.test.cjs",
     "pack": "electron-builder --win portable --x64",
-    "test:ui": "node test/ui.cjs"
+    "test:ui": "node test/ui.cjs",
+    "prepare-release": "node scripts/prepare-release.cjs",
+    "postpack": "node scripts/prepare-release.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
