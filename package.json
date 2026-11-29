@@ -1,0 +1,38 @@
+{
+  "name": "logcatch",
+  "version": "1.12.0",
+  "description": "Android & HarmonyOS NEXT live log workbench",
+  "main": "src/main.cjs",
+  "author": "LogCatch",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.cjs",
+    "pack": "electron-builder --win portable --x64",
+    "test:ui": "node test/ui.cjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "dev.logcatch.desktop",
+    "productName": "LogCatch",
+    "asar": true,
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable"
+    },
+    "portable": {
+      "artifactName": "LogCatch-${version}.exe"
+    },
+    "compression": "store"
+  },
+  "dependencies": {
+    "re2js": "^2.10.0"
+  }
+}

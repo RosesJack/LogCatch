@@ -1,0 +1,6 @@
+const {contextBridge,ipcRenderer}=require('electron');
+const api={};for(const name of ['favorites-share','clear-range','page-limits','export-all','discover-tools','display','locate','page-size','favorites','copy-text','settings','tool-path','devices','start','stop','rules','page','stats','clear','export','fullscreen','open-files'])api[name]=data=>ipcRenderer.invoke(name,data);
+api.onExportProgress=fn=>ipcRenderer.on('export-progress',(_,data)=>fn(data));
+api.onChanged=fn=>ipcRenderer.on('changed',()=>fn());
+api.onFullscreen=fn=>ipcRenderer.on('fullscreen',(_,value)=>fn(value));
+api.onHits=fn=>{const listener=(_,data)=>fn(data);ipcRenderer.on('hits',listener);return ()=>ipcRenderer.removeListener('hits',listener);};contextBridge.exposeInMainWorld('logcatch',api);
