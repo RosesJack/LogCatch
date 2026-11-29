@@ -2,6 +2,12 @@
 
 Windows 桌面设备日志工作台，使用 Electron + SQLite 工作线程。Android 通过 ADB logcat，HarmonyOS NEXT 通过 HDC HiLog。中文界面，完全本地存储。
 
+## 主界面
+
+![LogCatch 主界面：全部日志与关键词命中结果双区域显示](docs/readme-assets/mainview.png)
+
+左右分屏展示全部日志与命中结果，支持关键词着色、级别筛选和历史日志定位。
+
 ## 下载 Windows 应用
 
 | 版本 | 发布日期（北京时间） | 平台 | 下载 |
