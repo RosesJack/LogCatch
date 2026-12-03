@@ -109,11 +109,11 @@ $('history-go').onclick=()=>action(()=>locateLine({line:$('history-line').value}
 document.addEventListener('keydown',event=>{if(event.key==='F3'){event.preventDefault();$(event.shiftKey?'match-prev':'match-next').click();}});
 for(const id of ['demo','start','clear'])$(id).addEventListener('click',clearHistory,true);
 
-let displayOptions={layout:'split',wrap:true},displayGeneration=0;
+let displayOptions={layout:'split',wrap:true,splitRatio:.5,stackedRatio:.5},displayGeneration=0;
 const readingTools=document.createElement('div');readingTools.className='reading-tools control-group';readingTools.setAttribute('role','group');readingTools.setAttribute('aria-label','日志显示设置');readingTools.innerHTML='<span class="control-group-caption">显示</span><select id="reading-layout" aria-label="日志阅读布局"><option value="split">左右分屏</option><option value="stacked">上下分屏</option><option value="all">仅全部日志</option><option value="hit">仅命中结果</option></select><label><input id="reading-wrap" type="checkbox" checked> 自动换行</label>';
 document.querySelector('.workspace-tools>div:last-child').prepend(readingTools);readingTools.append($('fullscreen'));
 function applyDisplay(options){const layoutChanged=displayOptions.layout!==options.layout;cancelResultAnimations();selecting=false;getSelection().removeAllRanges();const anchors={};for(const name of ['all','hit']){const body=$(name+'-body'),bounds=body.getBoundingClientRect();const node=[...body.querySelectorAll('.log-row')].find(row=>row.getBoundingClientRect().bottom>bounds.top);anchors[name]=node?{id:node.dataset.id,offset:node.getBoundingClientRect().top-bounds.top}:null;}
- displayOptions=options;document.body.dataset.layout=options.layout;document.body.classList.toggle('wrap-logs',options.wrap);$('reading-layout').value=options.layout;$('reading-wrap').checked=options.wrap;
+ displayOptions=options;document.body.dataset.layout=options.layout;document.body.classList.toggle('wrap-logs',options.wrap);$('reading-layout').value=options.layout;$('reading-wrap').checked=options.wrap;window.updateSplitLayout?.();
  for(const name of ['all','hit']){const body=$(name+'-body');if(!body.clientHeight)continue;if($(name+'-follow').checked)body.scrollTop=body.scrollHeight;else if(anchors[name]){const node=body.querySelector('[data-id="'+anchors[name].id+'"]');if(node)body.scrollTop=node.offsetTop-anchors[name].offset;}if(options.wrap)body.scrollLeft=0;}if(layoutChanged)ux.play(document.querySelector('.panels'),[{opacity:.55,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:150});
 }
 async function changeDisplay(options){const generation=++displayGeneration;const saved=await api.display(options);if(generation!==displayGeneration)return;applyDisplay(saved);}

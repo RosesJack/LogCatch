@@ -97,3 +97,16 @@ body .reading-tools{gap:5px}
 .level-color-grid input{flex-shrink:0}
 #theme-level-reset{width:100%;margin:10px 0 6px;padding:5px 8px;font-size:.846154rem}
 .level-colors small{display:block;font-size:.769231rem;line-height:1.5}
+
+/* A narrow drag target adjusts the pane ratio without rebuilding log rows. */
+body:not([data-layout]) .panels,body[data-layout="split"] .panels{grid-template-columns:minmax(0,var(--pane-leading,1fr)) 16px minmax(0,var(--pane-trailing,1fr));grid-template-rows:minmax(0,1fr)}
+body[data-layout="stacked"] .panels{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,var(--pane-leading,1fr)) 14px minmax(0,var(--pane-trailing,1fr))}
+body .bridge{cursor:col-resize;touch-action:none;user-select:none;min-width:0;min-height:0;border-radius:4px}
+body .bridge>span,body .bridge>i{display:none}
+.bridge::before{content:'';width:5px;height:30px;border-left:1px solid var(--ui-muted);border-right:1px solid var(--ui-muted);opacity:.7}
+body[data-layout="stacked"] .bridge{cursor:row-resize}
+body[data-layout="stacked"] .bridge::before{width:30px;height:5px;border:0;border-top:1px solid var(--ui-muted);border-bottom:1px solid var(--ui-muted)}
+body .bridge:hover,body.split-dragging .bridge{background:var(--ui-raised)}
+.bridge:focus-visible{outline:2px solid var(--ui-accent);outline-offset:-2px}
+body.split-dragging,body.split-dragging *{cursor:col-resize!important;user-select:none!important;-webkit-user-select:none!important}
+body.split-dragging-stacked,body.split-dragging-stacked *{cursor:row-resize!important}

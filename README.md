@@ -243,3 +243,7 @@ node test/ui.cjs
 ## 开源协议
 
 LogCatch 采用 [Apache License 2.0](LICENSE)，版权声明见 [NOTICE](NOTICE)。Windows 包内附带 `resources/LICENSE-LogCatch.txt` 与 `resources/NOTICE-LogCatch.txt`；第三方组件保留各自的许可证。
+
+## v1.16.1 · 2026-12-04
+
+- 拖动中间分隔条可调整左右分屏的宽度、上下分屏的高度，两种布局分别保存比例。双击或按 Enter 恢复当前布局均分；方向键微调，Shift + 方向键加大步幅，Home / End 调到边界，Esc 取消本次拖动。设置最小可用尺寸，拖动时每帧只更新布局，释放后保存，不反复重建日志列表或写入配置。
