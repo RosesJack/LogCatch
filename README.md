@@ -12,12 +12,13 @@ Windows 桌面设备日志工作台，使用 Electron + SQLite 工作线程。An
 
 | 版本 | 发布日期（北京时间） | 平台 | 下载 |
 | --- | --- | --- | --- |
+| **v1.15.0** | **2026-12-03** | Windows x64，免安装，358.89 MiB | [下载 LogCatch 1.15.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.15.0/LogCatch-1.15.0-win-x64.exe) |
 | **v1.14.0** | **2026-12-02** | Windows x64，免安装，358.87 MiB | [下载 LogCatch 1.14.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.14.0/LogCatch-1.14.0-win-x64.exe) |
 | **v1.13.1** | **2026-12-01** | Windows x64，免安装，358.86 MiB | [下载 LogCatch 1.13.1 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.13.1/LogCatch-1.13.1-win-x64.exe) |
 | **v1.13.0** | **2026-11-30** | Windows x64，免安装，358.86 MiB | [下载 LogCatch 1.13.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.13.0/LogCatch-1.13.0-win-x64.exe) |
 | **v1.12.0** | **2026-11-29** | Windows x64，免安装，358.85 MiB | [下载 LogCatch 1.12.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.12.0/LogCatch-1.12.0-win-x64.exe) |
 
-[发布说明与产物目录](releases/v1.14.0/README.md) · [所有版本](https://github.com/RosesJack/LogCatch/releases) · [下载 SHA-256 校验值](https://github.com/RosesJack/LogCatch/releases/download/v1.14.0/SHA256SUMS.txt)
+[发布说明与产物目录](releases/v1.15.0/README.md) · [所有版本](https://github.com/RosesJack/LogCatch/releases) · [下载 SHA-256 校验值](https://github.com/RosesJack/LogCatch/releases/download/v1.15.0/SHA256SUMS.txt)
 
 产物统一放在本地 `releases/v<版本号>/`，包含 EXE、版本清单和校验值。GitHub 上的 EXE 由 Releases 托管，不提交进源码仓库，避免超过 [GitHub 普通文件 100 MiB 限制](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)。
 
@@ -220,3 +221,5 @@ node test/ui.cjs
 - 每个面板的「页内查找」或 Ctrl+F 可查当前已加载页，不改变全局条件。支持正则、大小写、包含/整词/整行匹配、上一个/下一个及 Enter/Shift+Enter。最多展示 10000 个匹配位置。查找期间仅固定对应面板显示，后台采集继续；关闭查找恢复刷新，切换页/全局筛选会释放固定。
 
 `node test/workspace-ui.cjs` 验证选中追加、页内定位和主题设置；`test/workspace.test.cjs` 验证查找规则、升级确认交接和只删除匹配旧包的保护。
+
+`node test/handoff-portable.cjs` 额外启动真正的 Windows 免安装 EXE，验证命令行交接、新版就绪确认和删除测试旧包。
