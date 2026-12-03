@@ -12,6 +12,7 @@ Windows 桌面设备日志工作台，使用 Electron + SQLite 工作线程。An
 
 | 版本 | 发布日期（北京时间） | 平台 | 下载 |
 | --- | --- | --- | --- |
+| **v1.16.1** | **2026-12-04** | Windows x64，免安装，359.03 MiB | [下载 LogCatch 1.16.1 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.16.1/LogCatch-1.16.1-win-x64.exe) |
 | **v1.16.0** | **2026-12-04** | Windows x64，免安装，359.03 MiB | [下载 LogCatch 1.16.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.16.0/LogCatch-1.16.0-win-x64.exe) |
 | **v1.15.0** | **2026-12-03** | Windows x64，免安装，358.89 MiB | [下载 LogCatch 1.15.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.15.0/LogCatch-1.15.0-win-x64.exe) |
 | **v1.14.0** | **2026-12-02** | Windows x64，免安装，358.87 MiB | [下载 LogCatch 1.14.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.14.0/LogCatch-1.14.0-win-x64.exe) |
@@ -19,7 +20,7 @@ Windows 桌面设备日志工作台，使用 Electron + SQLite 工作线程。An
 | **v1.13.0** | **2026-11-30** | Windows x64，免安装，358.86 MiB | [下载 LogCatch 1.13.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.13.0/LogCatch-1.13.0-win-x64.exe) |
 | **v1.12.0** | **2026-11-29** | Windows x64，免安装，358.85 MiB | [下载 LogCatch 1.12.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.12.0/LogCatch-1.12.0-win-x64.exe) |
 
-[发布说明与产物目录](releases/v1.16.0/README.md) · [所有版本](https://github.com/RosesJack/LogCatch/releases) · [下载 SHA-256 校验值](https://github.com/RosesJack/LogCatch/releases/download/v1.16.0/SHA256SUMS.txt)
+[发布说明与产物目录](releases/v1.16.1/README.md) · [所有版本](https://github.com/RosesJack/LogCatch/releases) · [下载 SHA-256 校验值](https://github.com/RosesJack/LogCatch/releases/download/v1.16.1/SHA256SUMS.txt)
 
 产物统一放在本地 `releases/v<版本号>/`，包含 EXE、版本清单和校验值。GitHub 上的 EXE 由 Releases 托管，不提交进源码仓库，避免超过 [GitHub 普通文件 100 MiB 限制](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)。
 
