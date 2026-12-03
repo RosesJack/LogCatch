@@ -1,10 +1,10 @@
 {
   "name": "logcatch",
-  "version": "1.15.0",
+  "version": "1.16.0",
   "description": "Android & HarmonyOS NEXT live log workbench",
   "main": "src/main.cjs",
   "author": "LogCatch",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "scripts": {
     "start": "electron .",
     "test": "node --test test/*.test.cjs",
@@ -24,7 +24,9 @@
     "asar": true,
     "files": [
       "src/**/*",
-      "package.json"
+      "package.json",
+      "LICENSE",
+      "NOTICE"
     ],
     "win": {
       "target": "portable"
@@ -32,7 +34,17 @@
     "portable": {
       "artifactName": "LogCatch-${version}.exe"
     },
-    "compression": "store"
+    "compression": "store",
+    "extraResources": [
+      {
+        "from": "LICENSE",
+        "to": "LICENSE-LogCatch.txt"
+      },
+      {
+        "from": "NOTICE",
+        "to": "NOTICE-LogCatch.txt"
+      }
+    ]
   },
   "dependencies": {
     "re2js": "^2.10.0"

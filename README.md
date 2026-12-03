@@ -223,3 +223,22 @@ node test/ui.cjs
 `node test/workspace-ui.cjs` 验证选中追加、页内定位和主题设置；`test/workspace.test.cjs` 验证查找规则、升级确认交接和只删除匹配旧包的保护。
 
 `node test/handoff-portable.cjs` 额外启动真正的 Windows 免安装 EXE，验证命令行交接、新版就绪确认和删除测试旧包。
+
+## v1.16.0 · 2026-12-04
+
+- 主题配色统一应用于主题、收藏、关于、右键菜单、升级提醒和清理面板，包含输入框、按钮、卡片与提示文字；新增「重置为默认主题」，恢复字号、字体、配色和背景并保存。
+- 收藏新增可选描述，最长 1000 字符；支持新增时填写、已有收藏编辑，名称/关键词/描述统一检索。收藏导入导出保留描述，旧收藏无描述时兼容为空。
+- 移除「操作动效」「命中动画」两个勾选项，保留轻量反馈并遵循系统减少动态效果设置。
+- 补齐复选框、日志计数、滚动条、底部状态栏与中间分隔区的主题配色，切换配色或重置主题时同步更新。
+- 主题设置新增独立的界面字号（10–22 px）与界面字体，覆盖工具栏、弹框、分页和状态栏；日志字体仍独立设置，支持自动保存与主题重置。
+- 收藏卡片收紧间距，无描述时隐藏空白描述区；筛选和阅读工具按查询、匹配、显示、数据四个线框功能区对齐，支持大字号换行。
+- 日志级别着色：V 灰、D 蓝、I 绿、W 黄、E 红、F 紫红，深浅背景自动适配，关键词颜色优先。仅识别结构完整的 Android/HiLog 头部，以及带时间戳的明确级别格式；普通正文中的 error、E 和无级别堆栈不推断级别，保持默认字体色。显示与级别筛选共用识别器，仅检查有限长度的行首，虚拟列表只处理新增可见行。
+- 主题面板可分别自定义六个级别的颜色，自动保存并跨主题保留；「重置级别颜色」恢复上述默认配色及深浅背景适配，不影响字体、字号或背景。「重置为默认主题」同时恢复全部主题设置。
+
+日志格式依据：[Android Logcat 格式](https://developer.android.com/tools/logcat)、[HarmonyOS HiLog 格式](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/hilog/)。当前支持 threadtime、brief/tag、time、HiLog 日期/时间/PID/TID/级别/标签列，以及时间戳后跟 `[INFO]` 等完整级别、或 `INFO logger: / INFO logger -` 的本地文本日志；无法确认格式的行不着色。
+
+本版本汇总主题、收藏、界面布局与日志级别配色的改进，并采用 Apache License 2.0。
+
+## 开源协议
+
+LogCatch 采用 [Apache License 2.0](LICENSE)，版权声明见 [NOTICE](NOTICE)。Windows 包内附带 `resources/LICENSE-LogCatch.txt` 与 `resources/NOTICE-LogCatch.txt`；第三方组件保留各自的许可证。

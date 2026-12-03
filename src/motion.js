@@ -1,6 +1,6 @@
 /* Short, bounded operation feedback. Never schedules animations for streaming log rows. */
 (()=>{
- const active=new Map(),visibility=new WeakMap(),closing=new Set(),reduce=matchMedia('(prefers-reduced-motion: reduce)');let enabled=localStorage.getItem('logcatch-ui-motion')!=='off';
+ const active=new Map(),visibility=new WeakMap(),closing=new Set(),reduce=matchMedia('(prefers-reduced-motion: reduce)');let enabled=true;
  function cancel(node){const animation=active.get(node);if(animation){active.delete(node);animation.cancel();}}
  function play(node,frames,options={}){cancel(node);if(!node||!enabled||reduce.matches||!node.isConnected||node.hidden)return null;const animation=node.animate(frames,{duration:160,easing:'cubic-bezier(.2,.7,.3,1)',...options});active.set(node,animation);const done=()=>{if(active.get(node)===animation)active.delete(node);};animation.onfinish=done;animation.oncancel=done;return animation;}
  function finishClose(node,state){if(visibility.get(node)!==state||state.open)return;clearTimeout(state.timer);closing.delete(node);delete node.dataset.uxClosing;node.hidden=true;node.inert=false;node.setAttribute('aria-hidden','true');cancel(node);}
