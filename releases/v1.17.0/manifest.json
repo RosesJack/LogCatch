@@ -1,0 +1,12 @@
+{
+  "version": "1.17.0",
+  "releaseDate": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "platform": "Windows",
+  "architecture": "x64",
+  "file": "LogCatch-1.17.0-win-x64.exe",
+  "sizeBytes": 376491278,
+  "sha256": "8f3007050c57332cd71524af2959038e86f2a283d51d8ff9e38c00c47137ea20",
+  "commit": "316e07248fdf3a4300daec9ed4b1e6100ab58a3d",
+  "downloadUrl": "https://github.com/RosesJack/LogCatch/releases/download/v1.17.0/LogCatch-1.17.0-win-x64.exe"
+}
