@@ -1,5 +1,5 @@
 const {contextBridge,ipcRenderer}=require('electron');
-const api={};for(const name of ['theme','find-page','update-info','update-check','update-download','update-release','update-run','favorites-share','clear-range','page-limits','export-all','discover-tools','display','locate','page-size','favorites','copy-text','settings','tool-path','devices','start','stop','rules','page','stats','clear','export','fullscreen','open-files'])api[name]=data=>ipcRenderer.invoke(name,data);
+const api={initialTheme:ipcRenderer.sendSync('theme-bootstrap')};for(const name of ['theme-share','annotations','theme','find-page','update-info','update-check','update-download','update-release','update-run','favorites-share','clear-range','page-limits','export-all','discover-tools','display','locate','page-size','favorites','copy-text','settings','tool-path','devices','start','stop','rules','page','stats','clear','export','fullscreen','open-files'])api[name]=data=>ipcRenderer.invoke(name,data);
 api.onExportProgress=fn=>ipcRenderer.on('export-progress',(_,data)=>fn(data));
 api.onUpdateState=fn=>ipcRenderer.on('update-state',(_,data)=>fn(data));api.onUpdateReminder=fn=>ipcRenderer.on('update-reminder',(_,data)=>fn(data));
 api.onChanged=fn=>ipcRenderer.on('changed',()=>fn());

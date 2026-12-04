@@ -46,7 +46,7 @@ parentPort.on('message',msg=>{try{
  const filtered=!!msg.filtered;const count=filtered?matchedTotal:total;
  const size=require('./core.cjs').pageSize(msg.size);const pages=Math.max(1,Math.ceil(count/size));const page=msg.page==='last'?pages:Math.min(pages,Math.max(1,Number(msg.page)||1));
  const rows=db.prepare(`SELECT id,text FROM logs ${filtered?'WHERE matched=1':''} ORDER BY id ${msg.page==='last'?'DESC':''} LIMIT ? OFFSET ?`).all(size,msg.page==='last'?0:(page-1)*size);if(msg.page==='last')rows.reverse();
- if(options.regex)for(const row of rows)row.highlights=require('./query.cjs').ranges(row.text,rules,sensitive,rows.length>1000?16:1000);result={rows,count,pages,page,size,revision,indexing};
+ for(const row of rows)row.noteKey=require('./row-key.cjs')(row);if(options.regex)for(const row of rows)row.highlights=require('./query.cjs').ranges(row.text,rules,sensitive,rows.length>1000?16:1000);result={rows,count,pages,page,size,revision,indexing};
  } else if(type==='stats'){result={total,bytes,evicted,indexing,revision,latestId:seq};
  } else if(type==='clear'){revision++;indexing=false;db.exec('DELETE FROM logs; PRAGMA wal_checkpoint(TRUNCATE); VACUUM');total=0;bytes=0;evicted=0;matchedTotal=0;result={revision};
  } else throw Error('未知存储操作');
