@@ -1,0 +1,2 @@
+89ef5e493fdad80d609fba9fce64db72e366fbe1530177cea78980b5b307d998  LogCatch-1.18.0-win-x64.exe
+44f2dc25d97e7f3b0a3a13c0edc04e3982d14b270cfce58fa094762a77a33e6b  LogCatch-Setup-1.18.0.exe
