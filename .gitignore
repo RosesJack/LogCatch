@@ -5,3 +5,5 @@ dist/
 # Binaries are hosted on GitHub Releases, not in Git history.
 releases/**/*.exe
 releases/**/*.partial
+
+src/app.bundle.js

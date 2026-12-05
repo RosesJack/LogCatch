@@ -11,6 +11,6 @@
  function settle(){for(const node of closing)finishClose(node,visibility.get(node));for(const node of active.keys())cancel(node);}
  function setEnabled(value){enabled=!!value;document.body.classList.toggle('motion-off',!enabled);localStorage.setItem('logcatch-ui-motion',enabled?'on':'off');if(!enabled)settle();}
  reduce.addEventListener('change',()=>{if(reduce.matches)settle();});document.body.classList.toggle('motion-off',!enabled);
- document.addEventListener('pointerdown',event=>{const button=event.target.closest('button');if(!button||button.disabled||button.closest('.log-body'))return;play(button,[{transform:'scale(.97)'},{transform:'scale(1)'}],{duration:110});});
+ document.addEventListener('pointerdown',event=>{const button=event.target.closest('button');if(!button||button.disabled||button.closest('.log-body,.annotation-float')||button.id==='refresh')return;play(button,[{transform:'scale(.97)'},{transform:'scale(1)'}],{duration:110});});
  window.ux={play,open,close,setEnabled,get enabled(){return enabled;},get activeCount(){return active.size;}};
 })();

@@ -1,0 +1,31 @@
+(()=>{
+ const panels=document.querySelector('.panels'),grid=document.createElement('div');grid.className='reading-grid';panels.before(grid);grid.append(panels);
+ const sidebar=document.createElement('aside');sidebar.id='annotation-sidebar';sidebar.innerHTML='<div class="note-sidebar-head"><strong>全部标注 <span id="note-total">0</span></strong></div><input id="note-sidebar-search" placeholder="搜索标注…" aria-label="搜索所有标注"><div id="note-sidebar-list" tabindex="0"></div>';grid.append(sidebar);
+ const list=$('note-sidebar-list'),heights=new Map(),buttons=[];let notes={},contexts={},shown=[],loadToken=0,jumping=false,editing=null,draft='',active=null,frame=null;
+ function schedule(){if(frame!==null)return;frame=requestAnimationFrame(()=>{frame=null;render();});}
+ function setHidden(value){sidebar.hidden=value;for(const button of buttons){const label=value?'展开标注':'关闭标注';button.title=label;button.setAttribute('aria-label',label);button.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/><path d="'+(value?'m7 8 4 4-4 4':'m11 8-4 4 4 4')+'"/></svg>';button.setAttribute('aria-expanded',String(!value));}if(!value)schedule();}
+ for(const name of ['all','hit']){const button=document.createElement('button');button.id=name==='hit'?'note-sidebar-toggle':'note-sidebar-toggle-all';button.className='note-sidebar-switch';button.setAttribute('aria-controls','annotation-sidebar');button.onclick=()=>setHidden(!sidebar.hidden);$(name+'-follow').closest('label').after(button);buttons.push(button);}
+ async function mutate(key,text){await api.annotations({key,text});editing=null;await window.reloadAnnotations();}
+ async function jump(key){if(jumping)return;jumping=true;try{let result=await api['annotation-jump']({key});if(result.opened){cancelResultAnimations();sizeGeneration++;revision=result.revision;views.all.data=views.hit.data=null;views.all.page=views.hit.page=1;$('all-follow').checked=$('hit-follow').checked=false;lastFetchKey='';paused=false;
+    for(let i=0;i<600;i++){const stats=await api.stats();if(!stats.indexing)break;if(stats.error)throw Error(stats.error);await new Promise(resolve=>setTimeout(resolve,100));}result=await api['annotation-jump']({key});}
+   if(!result.row)throw Error('未找到标注原始行');await locateLine({line:result.row.id});notice('已定位标注对应的原始日志行 '+result.row.id);active=key;schedule();
+  }catch(error){notice(error.message);}finally{jumping=false;}}
+ function render(pass=0,retainedSelection=null){if(sidebar.hidden)return;const offsets=[0];for(const [key]of shown)offsets.push(offsets.at(-1)+(heights.get(key)||42)+4);
+  let low=0,high=shown.length;while(low<high){const mid=(low+high)>>1;if(offsets[mid+1]<list.scrollTop)low=mid+1;else high=mid;}
+  const start=Math.max(0,low-3),bottom=list.scrollTop+list.clientHeight+250;let end=Math.min(shown.length,start+8);while(end<shown.length&&offsets[end]<bottom&&end-start<80)end++;
+  const focused=list.querySelector('textarea:focus'),selection=retainedSelection||(focused?{key:editing,start:focused.selectionStart,end:focused.selectionEnd,text:focused.value}:null);
+  list.replaceChildren();const space=document.createElement('div');space.style.height=offsets.at(-1)+'px';space.className='note-list-space';list.append(space);const cards=[];
+  const button=(text,callback)=>{const node=document.createElement('button');node.textContent=text;node.onclick=()=>action(callback);return node;};
+  for(let i=start;i<end;i++){const [key,text]=shown[i],context=contexts[key],card=document.createElement('article');card.className='note-sidebar-card'+(active===key?' active':'');card.dataset.key=key;card.onclick=event=>{if(!event.target.closest('button,textarea'))action(()=>jump(key));};card.style.top=offsets[i]+'px';const source=document.createElement('small');source.textContent=context?(context.file?.split(/[\\/]/).at(-1)||'实时日志')+' · 行 '+context.id:'点击定位原始日志行';const actions=document.createElement('div');actions.className='note-card-actions';
+   if(editing===key){const input=document.createElement('textarea');input.value=selection?.key===key?selection.text:draft;input.oninput=()=>{draft=input.value;schedule();};input.maxLength=2000;input.rows=2;input.setAttribute('aria-label','编辑列表标注');card.append(input);actions.append(button('保存',()=>mutate(key,input.value)),button('取消',()=>{editing=null;heights.delete(key);render();}));}
+   else{const label=button(text,()=>jump(key));label.className='note-card-text';label.title=text;card.append(label);actions.append(button('编辑',()=>{editing=key;draft=text;heights.delete(key);render();list.querySelector('textarea')?.focus();}),button('删除',()=>mutate(key,'')));}
+   const footer=document.createElement('div');footer.className='note-card-footer';footer.append(source,actions);card.append(footer);list.append(card);cards.push(card);
+  }
+  let changed=false;for(const card of cards){const height=card.getBoundingClientRect().height;if(Math.abs((heights.get(card.dataset.key)||42)-height)>.5){heights.set(card.dataset.key,height);changed=true;}}
+  if(changed&&pass<2){render(pass+1,selection);return;}
+  if(selection){const input=list.querySelector('textarea');if(input){input.focus({preventScroll:true});input.setSelectionRange(selection.start,selection.end);}}
+ }
+ function filter(reset=true){const query=$('note-sidebar-search').value.toLowerCase();shown=Object.entries(notes).filter(([key,text])=>!query||text.toLowerCase().includes(query)||(contexts[key]?.file||'').toLowerCase().includes(query));$('note-total').textContent=Object.keys(notes).length;if(reset)list.scrollTop=0;render();}
+ async function load(){const token=++loadToken;try{const value=await api['annotation-list']();if(token!==loadToken)return;notes=value.notes;contexts=value.contexts;heights.clear();filter(false);}catch(error){notice(error.message);}}
+ $('note-sidebar-search').oninput=()=>filter();list.onscroll=schedule;window.addEventListener('annotations-updated',load);new ResizeObserver(()=>{heights.clear();schedule();}).observe(list);setHidden(true);load();
+})();

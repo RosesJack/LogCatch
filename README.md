@@ -12,6 +12,7 @@ Windows 桌面设备日志工作台，使用 Electron + SQLite 工作线程。An
 
 | 版本 | 发布日期（北京时间） | 平台 | 下载 |
 | --- | --- | --- | --- |
+| **v1.18.0** | **2026-12-06** | Windows x64 | [推荐：安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.0/LogCatch-Setup-1.18.0.exe) · [免安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.0/LogCatch-1.18.0-win-x64.exe) |
 | **v1.17.0** | **2026-12-04** | Windows x64，免安装，359.05 MiB | [下载 LogCatch 1.17.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.17.0/LogCatch-1.17.0-win-x64.exe) |
 | **v1.16.1** | **2026-12-04** | Windows x64，免安装，359.03 MiB | [下载 LogCatch 1.16.1 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.16.1/LogCatch-1.16.1-win-x64.exe) |
 | **v1.16.0** | **2026-12-04** | Windows x64，免安装，359.03 MiB | [下载 LogCatch 1.16.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.16.0/LogCatch-1.16.0-win-x64.exe) |
@@ -21,7 +22,7 @@ Windows 桌面设备日志工作台，使用 Electron + SQLite 工作线程。An
 | **v1.13.0** | **2026-11-30** | Windows x64，免安装，358.86 MiB | [下载 LogCatch 1.13.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.13.0/LogCatch-1.13.0-win-x64.exe) |
 | **v1.12.0** | **2026-11-29** | Windows x64，免安装，358.85 MiB | [下载 LogCatch 1.12.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.12.0/LogCatch-1.12.0-win-x64.exe) |
 
-[发布说明与产物目录](releases/v1.17.0/README.md) · [所有版本](https://github.com/RosesJack/LogCatch/releases) · [下载 SHA-256 校验值](https://github.com/RosesJack/LogCatch/releases/download/v1.17.0/SHA256SUMS.txt)
+[发布说明与产物目录](releases/v1.18.0/README.md) · [所有版本](https://github.com/RosesJack/LogCatch/releases) · [下载 SHA-256 校验值](https://github.com/RosesJack/LogCatch/releases/download/v1.18.0/SHA256SUMS.txt)
 
 产物统一放在本地 `releases/v<版本号>/`，包含 EXE、版本清单和校验值。GitHub 上的 EXE 由 Releases 托管，不提交进源码仓库，避免超过 [GitHub 普通文件 100 MiB 限制](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)。
 
@@ -41,13 +42,13 @@ $env:ELECTRON_MIRROR='https://npmmirror.com/mirrors/electron/'
 npm start
 ```
 
-打包 Windows x64 免安装 EXE：
+打包 Windows x64 安装版及免安装版：
 
 ```powershell
 npm run pack
 ```
 
-输出 `dist/LogCatch-<版本>.exe`，并自动整理到 `releases/v<版本>/`，生成带日期、版本号、文件大小与 SHA-256 的发布说明和清单。首次打包还需要下载 Electron 和打包工具。
+输出 `dist/LogCatch-Setup-<版本>.exe` 和 `dist/LogCatch-<版本>.exe`，并自动整理到 `releases/v<版本>/`，生成带日期、版本号、文件大小与 SHA-256 的发布说明和清单。首次打包还需要下载 Electron 和打包工具。
 
 已有构建可运行 `npm run prepare-release` 重新整理。维护者可运行 `node scripts/publish-release.cjs` 准备 GitHub 草稿 Release；检查后运行 `node scripts/publish-release.cjs --publish` 上传并发布。脚本使用 Git 凭据管理器，不在仓库保存访问令牌。
 
@@ -260,3 +261,14 @@ LogCatch 采用 [Apache License 2.0](LICENSE)，版权声明见 [NOTICE](NOTICE)
 
 - 行标注改为常驻文字气泡，点击编辑；长内容省略并可悬停查看完整标注，不改变虚拟列表行高。
 - 启动时在首帧前加载保存的主题，窗口背景同步初始化；页内查找框及底层采用主题色，避免浅色启动和查找淡入时闪黑。
+
+## v1.18.0 · 2026-12-06
+
+- 标注支持浮动气泡、拖动点与气泡、连接线样式和颜色设置；新增可收起的全部标注列表，支持搜索、编辑、删除和定位。
+- 缓存清理同步删除失效标注；本地日志仅清理标注缓存，保留原文件和日志索引。
+- 工具栏与筛选区域紧凑排列，常用功能改为图标，标注栏启动默认收起。
+- 修复主题切换后的边框、外围背景与原生窗口配色，消除旧布局闪现。
+- 移除启动时不必要的同步 localStorage 写入，解决实际配置下约 5.9 秒的阻塞；启动耗时因机器与系统负载而异。
+- 新增可选择安装目录的安装版，默认用户目录为 %LOCALAPPDATA%\Programs\logcatch。安装版升级下载并运行安装向导，免安装版保留新版交接流程。
+
+安装升级前建议停止采集。主题、收藏与标注等用户数据保存在 %APPDATA%\logcatch，与安装目录分开。

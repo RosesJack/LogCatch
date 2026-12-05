@@ -1,6 +1,6 @@
 {
   "name": "logcatch",
-  "version": "1.17.0",
+  "version": "1.18.0",
   "description": "Android & HarmonyOS NEXT live log workbench",
   "main": "src/main.cjs",
   "author": "LogCatch",
@@ -11,7 +11,8 @@
     "pack": "electron-builder --win portable --x64",
     "test:ui": "node test/ui.cjs",
     "prepare-release": "node scripts/prepare-release.cjs",
-    "postpack": "node scripts/prepare-release.cjs"
+    "postpack": "node scripts/prepare-release.cjs",
+    "prestart": "node scripts/build-renderer.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
@@ -29,7 +30,11 @@
       "NOTICE"
     ],
     "win": {
-      "target": "portable"
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "src/assets/logcatch.ico"
     },
     "portable": {
       "artifactName": "LogCatch-${version}.exe"
@@ -44,7 +49,16 @@
         "from": "NOTICE",
         "to": "NOTICE-LogCatch.txt"
       }
-    ]
+    ],
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "LogCatch-Setup-${version}.exe",
+      "allowToChangeInstallationDirectory": true
+    },
+    "beforePack": "./scripts/build-renderer.cjs"
   },
   "dependencies": {
     "re2js": "^2.10.0"
