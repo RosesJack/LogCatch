@@ -12,6 +12,7 @@ Windows 桌面设备日志工作台，使用 Electron + SQLite 工作线程。An
 
 | 版本 | 发布日期（北京时间） | 平台 | 下载 |
 | --- | --- | --- | --- |
+| **v1.18.3** | **2026-12-06** | Windows x64 | [推荐：安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.3/LogCatch-Setup-1.18.3.exe) · [免安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.3/LogCatch-1.18.3-win-x64.exe) |
 | **v1.18.2** | **2026-12-06** | Windows x64 | [推荐：安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.2/LogCatch-Setup-1.18.2.exe) · [免安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.2/LogCatch-1.18.2-win-x64.exe) |
 | **v1.18.1** | **2026-12-06** | Windows x64 | [推荐：安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.1/LogCatch-Setup-1.18.1.exe) · [免安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.1/LogCatch-1.18.1-win-x64.exe) |
 | **v1.18.0** | **2026-12-06** | Windows x64 | [推荐：安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.0/LogCatch-Setup-1.18.0.exe) · [免安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.0/LogCatch-1.18.0-win-x64.exe) |
@@ -24,7 +25,7 @@ Windows 桌面设备日志工作台，使用 Electron + SQLite 工作线程。An
 | **v1.13.0** | **2026-11-30** | Windows x64，免安装，358.86 MiB | [下载 LogCatch 1.13.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.13.0/LogCatch-1.13.0-win-x64.exe) |
 | **v1.12.0** | **2026-11-29** | Windows x64，免安装，358.85 MiB | [下载 LogCatch 1.12.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.12.0/LogCatch-1.12.0-win-x64.exe) |
 
-[发布说明与产物目录](releases/v1.18.2/README.md) · [所有版本](https://github.com/RosesJack/LogCatch/releases) · [下载 SHA-256 校验值](https://github.com/RosesJack/LogCatch/releases/download/v1.18.2/SHA256SUMS.txt)
+[发布说明与产物目录](releases/v1.18.3/README.md) · [所有版本](https://github.com/RosesJack/LogCatch/releases) · [下载 SHA-256 校验值](https://github.com/RosesJack/LogCatch/releases/download/v1.18.3/SHA256SUMS.txt)
 
 产物统一放在本地 `releases/v<版本号>/`，包含 EXE、版本清单和校验值。GitHub 上的 EXE 由 Releases 托管，不提交进源码仓库，避免超过 [GitHub 普通文件 100 MiB 限制](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)。
 
@@ -297,3 +298,24 @@ LogCatch 采用 [Apache License 2.0](LICENSE)，版权声明见 [NOTICE](NOTICE)
 - 移除目录打开，保留最多 1000 个文件多选。安装版增加文件右键“使用 LogCatch 打开”，合并资源管理器多选产生的独立请求并转交已运行实例。Windows 11 可在“显示更多选项”中找到，卸载时移除入口。
 
 本机测试 4 文件约 2.46 GiB、48,480,004 行：首批日志实际界面约 1.6 秒可见，完整索引约 38.4 秒（此前约 75.9 秒）。首屏显示与完整索引完成是不同阶段，实际耗时取决于磁盘、系统负载和查询复杂度，不保证完整扫描几秒内完成。
+
+## 缓存清理
+
+![项目缓存管理：按实例统计并清理缓存](docs/readme-assets/cache-manager.png)
+
+默认全局数据目录为 %APPDATA%\logcatch。新实例项目缓存位于 projects\<项目 ID> 子目录；下面列出的根目录数据库是旧版本共享缓存。实时日志缓存为 logs.sqlite 及其 -wal/-shm 文件；本地文件索引为 logs.sqlite.files 及其 -wal/-shm 文件，不包含源文件正文。标注保存在 annotations.json、annotation-contexts.json、annotation-styles.json。
+
+应用内清理：实时模式清理日志缓存和标注；文件模式仅清理标注，保留原文和索引。手动清理磁盘索引前须完全退出应用，再删除对应数据库及其同名 -wal/-shm 文件，重新打开日志会重建索引。保留 settings.json 和 favorites.json 可保留主题、设置与收藏。
+
+- 文件模式清理后同步刷新标记点、气泡和标注侧栏，主动移除虚拟页残留标记；强制将标注与样式存储写为空对象。
+
+## v1.18.3 · 2026-12-06
+
+- 修复文件模式清理后残留标注，持久化数据、标记点、浮动气泡与侧栏同步清空，源日志保留。
+- 顶部新增项目缓存管理，展示启动时间、文件名、占用、文件明细与使用状态，支持逐项、勾选和全部可清理项目。
+- 每个新实例的日志索引与标注独立存放在 %APPDATA%\logcatch\projects\<项目 ID>；设置和收藏仍共用。旧版共享缓存单列，升级不自动删除。
+- 清理当前项目会停止采集/加载并清空视图；其他使用中的项目需先关闭对应窗口。已关闭项目清理后移除记录；当前项目清理后若未再使用，关闭后自动移除。旧版遗留的已关闭条目可再清理一次移除。
+- 设备、AND/OR 和级别下拉框不参与 Dock 放大。
+- 安装版更新自动下载到 %APPDATA%\logcatch\updates；校验后运行安装向导，新版启动且版本达到目标后校验并删除安装 EXE。安装取消或未启动新版时保留，占用导致删除失败时重试；免安装版保留原交接流程。
+
+清理只针对应用生成的日志缓存、索引和标注，不删除原日志、主题设置及收藏。普通文件右键请求仍合并转交主实例，再次启动应用可新开项目窗口。

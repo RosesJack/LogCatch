@@ -1,6 +1,6 @@
 (()=>{
  const bar=document.querySelector('.top-controls'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
- const selector='button,.icon-check,.icon-select,select:not(.icon-select select),.query-color';
+ const selector='button,.icon-check,.query-color';
  let frame=null,x=null;
  function controls(){return [...bar.querySelectorAll(selector)].filter(node=>!node.closest('[hidden]')&&!node.disabled&&node.getClientRects().length);}
  function reset(){x=null;if(frame!==null)cancelAnimationFrame(frame);frame=null;for(const node of bar.querySelectorAll('.dock-control'))node.style.removeProperty('--dock-scale');}

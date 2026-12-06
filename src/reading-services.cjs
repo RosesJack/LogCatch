@@ -1,6 +1,6 @@
 const fs=require('node:fs');const path=require('node:path');
-function register({ipcMain,dialog,win,app,settings,save,rpc,openNote}){
- const file=path.join(app.getPath('userData'),'annotations.json');let notes={};try{notes=JSON.parse(fs.readFileSync(file,'utf8'));}catch{}
+function register({dataDir,ipcMain,dialog,win,app,settings,save,rpc,openNote}){
+ const file=path.join((dataDir||app.getPath('userData')),'annotations.json');let notes={};try{notes=JSON.parse(fs.readFileSync(file,'utf8'));}catch{}
  const contextFile=path.join(app.getPath('userData'),'annotation-contexts.json');let contexts={};try{contexts=JSON.parse(fs.readFileSync(contextFile,'utf8'));}catch{}
  ipcMain.handle('annotation-list',()=>({notes,contexts}));
  ipcMain.handle('annotation-jump',async(_,data)=>{if(!notes[data?.key])throw Error('标注已删除');const context=contexts[data.key];const stats=await rpc('stats');if(context?.file&&!stats.files?.includes(context.file)){await fs.promises.access(context.file);const result=await openNote(context.file);return {opened:true,...result};}const row=await rpc('note-resolve',{key:data.key,context});contexts[data.key]=row;fs.writeFileSync(contextFile,JSON.stringify(contexts));return {row};});
@@ -16,6 +16,6 @@ function register({ipcMain,dialog,win,app,settings,save,rpc,openNote}){
   if(data?.type==='export'){const r=await dialog.showSaveDialog(win,{defaultPath:'logcatch-theme.json'});if(r.canceled)return null;const target=path.resolve(r.filePath).toLowerCase();if([file,path.join(app.getPath('userData'),'settings.json')].some(p=>path.resolve(p).toLowerCase()===target))throw Error('不能覆盖内部配置');await fs.promises.writeFile(r.filePath,JSON.stringify({format:'LogCatchTheme',version:1,theme:require('./theme.cjs').normalizeTheme(settings.theme)},null,2));return true;}
   if(data?.type!=='import')throw Error('无效操作');const r=await dialog.showOpenDialog(win,{properties:['openFile'],filters:[{name:'主题',extensions:['json']}]});if(r.canceled)return null;if((await fs.promises.stat(r.filePaths[0])).size>1048576)throw Error('主题文件过大');const parsed=JSON.parse((await fs.promises.readFile(r.filePaths[0],'utf8')).replace(/^\uFEFF/,''));if(parsed.format!=='LogCatchTheme'||parsed.version!==1||!parsed.theme||typeof parsed.theme!=='object'||Array.isArray(parsed.theme))throw Error('无效的主题文件');settings.theme=require('./theme.cjs').normalizeTheme(parsed.theme);save();return {...settings.theme,palette:require('./theme.cjs').palette(settings.theme)};
  });
- return {prune,clearAll:()=>removed([...new Set([...Object.keys(notes),...Object.keys(styles),...Object.keys(contexts)])])};
+ return {prune,clearAll:()=>{notes={};styles={};contexts={};persist();if(!win.isDestroyed())win.webContents.send('annotations-changed');return true;}};
 }
 module.exports={register};
