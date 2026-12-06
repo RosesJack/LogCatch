@@ -1,0 +1,17 @@
+{
+  "version": "1.18.3",
+  "releaseDate": "2026-12-06",
+  "timezone": "Asia/Shanghai",
+  "platform": "Windows",
+  "architecture": "x64",
+  "file": "LogCatch-1.18.3-win-x64.exe",
+  "sizeBytes": 377047511,
+  "sha256": "1484b03d655a24ff472f223b654d6ba8ba6d7e496658524d19cad8b900cf5c73",
+  "commit": "ef87776956087ba85cb9ff16e8abc782984d820f",
+  "downloadUrl": "https://github.com/RosesJack/LogCatch/releases/download/v1.18.3/LogCatch-1.18.3-win-x64.exe",
+  "installer": {
+    "file": "LogCatch-Setup-1.18.3.exe",
+    "sha256": "9b5a20a6d475afe3fce4c872066ae8bac04c89da07d7cf1ea17563e4745ff74c",
+    "sizeBytes": 123042611
+  }
+}
