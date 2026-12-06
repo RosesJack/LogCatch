@@ -240,3 +240,10 @@ body #reading-focus,body.reading-focus #reading-focus{position:fixed;right:14px;
 .device-picker>.device-glyph{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:30px;height:30px;border:1px solid var(--ui-border);border-radius:5px;background:var(--ui-input)}
 .top-controls .connection .icon-select.device-picker select{position:static!important;inset:auto;opacity:1;width:200px!important;min-width:140px!important;max-width:240px!important;padding:4px 24px 4px 8px;height:30px;flex:1 1 auto}
 .device-picker.device-online>.device-glyph,header .device-online{color:#16895c!important;border-color:#27bd83!important;background:color-mix(in srgb,#27bd83 15%,var(--ui-input))!important}
+
+/* Toggle options retain native keyboard/label behavior without checkbox chrome. */
+.icon-check{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:28px;border-radius:5px;color:var(--ui-muted)!important;cursor:pointer}
+.icon-check input[type=checkbox]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.icon-check:has(input:checked){color:#16895c!important;background:color-mix(in srgb,#27bd83 16%,var(--ui-input))}
+.icon-check:has(input:focus-visible){outline:2px solid var(--ui-accent);outline-offset:1px}
+.icon-check span{pointer-events:none}

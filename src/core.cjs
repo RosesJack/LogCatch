@@ -7,7 +7,7 @@ function matches(text, rules, mode, sensitive, options={}) {
   const {levels,logLevel,pattern}=require('./query.cjs');if(options.level){const level=logLevel(text);if(!level||levels.indexOf(level)<levels.indexOf(options.level))return false;}
   if (!rules.length) return !!options.level;
   const value = sensitive ? text : text.toLowerCase();
-  const test = r => options.regex?pattern(r.text,sensitive).matcher(text).find():value.includes(sensitive ? r.text : r.text.toLowerCase());
+  const test = r => options.wholeWord? !require('./find.cjs').occurrences(text,r.text,{regex:options.regex,sensitive,scope:'word'}).next().done:options.regex?pattern(r.text,sensitive).matcher(text).find():value.includes(sensitive ? r.text : r.text.toLowerCase());
   return mode === 'all' ? rules.every(test) : rules.some(test);
 }
 class LineDecoder {

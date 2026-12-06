@@ -12,6 +12,7 @@ Windows 桌面设备日志工作台，使用 Electron + SQLite 工作线程。An
 
 | 版本 | 发布日期（北京时间） | 平台 | 下载 |
 | --- | --- | --- | --- |
+| **v1.18.1** | **2026-12-06** | Windows x64 | [推荐：安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.1/LogCatch-Setup-1.18.1.exe) · [免安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.1/LogCatch-1.18.1-win-x64.exe) |
 | **v1.18.0** | **2026-12-06** | Windows x64 | [推荐：安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.0/LogCatch-Setup-1.18.0.exe) · [免安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.0/LogCatch-1.18.0-win-x64.exe) |
 | **v1.17.0** | **2026-12-04** | Windows x64，免安装，359.05 MiB | [下载 LogCatch 1.17.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.17.0/LogCatch-1.17.0-win-x64.exe) |
 | **v1.16.1** | **2026-12-04** | Windows x64，免安装，359.03 MiB | [下载 LogCatch 1.16.1 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.16.1/LogCatch-1.16.1-win-x64.exe) |
@@ -22,7 +23,7 @@ Windows 桌面设备日志工作台，使用 Electron + SQLite 工作线程。An
 | **v1.13.0** | **2026-11-30** | Windows x64，免安装，358.86 MiB | [下载 LogCatch 1.13.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.13.0/LogCatch-1.13.0-win-x64.exe) |
 | **v1.12.0** | **2026-11-29** | Windows x64，免安装，358.85 MiB | [下载 LogCatch 1.12.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.12.0/LogCatch-1.12.0-win-x64.exe) |
 
-[发布说明与产物目录](releases/v1.18.0/README.md) · [所有版本](https://github.com/RosesJack/LogCatch/releases) · [下载 SHA-256 校验值](https://github.com/RosesJack/LogCatch/releases/download/v1.18.0/SHA256SUMS.txt)
+[发布说明与产物目录](releases/v1.18.1/README.md) · [所有版本](https://github.com/RosesJack/LogCatch/releases) · [下载 SHA-256 校验值](https://github.com/RosesJack/LogCatch/releases/download/v1.18.1/SHA256SUMS.txt)
 
 产物统一放在本地 `releases/v<版本号>/`，包含 EXE、版本清单和校验值。GitHub 上的 EXE 由 Releases 托管，不提交进源码仓库，避免超过 [GitHub 普通文件 100 MiB 限制](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)。
 
@@ -272,3 +273,12 @@ LogCatch 采用 [Apache License 2.0](LICENSE)，版权声明见 [NOTICE](NOTICE)
 - 新增可选择安装目录的安装版，默认用户目录为 %LOCALAPPDATA%\Programs\logcatch。安装版升级下载并运行安装向导，免安装版保留新版交接流程。
 
 安装升级前建议停止采集。主题、收藏与标注等用户数据保存在 %APPDATA%\logcatch，与安装目录分开。
+
+## v1.18.1 · 2026-12-06
+
+- 更新下载支持取消；中断后清理未完成文件，可重新下载。安装版使用安装包和安装向导更新，关于页面分别说明安装版与免安装版行为。
+- 页内查找的大小写与正则图标、排列顺序与顶部一致，新增全词匹配图标；保留整行匹配选项。
+- 应用、窗口与 EXE 图标在现有字母元素上新增金色简笔捞网。
+
+- 顶部筛选新增全词匹配，支持正则与 Unicode 单词边界；顶部及页内选项均以灰色/绿色图标表示未选/选中。
+- 标注默认使用约 45° 斜直线，自动布局优先斜向放置并避让相邻气泡，保留手动设置。

@@ -9,7 +9,9 @@
     if(r.width>width-16||r.height>height-16||placed.some(other=>overlap(r,other)))continue;
     if(items.some(anchor=>!lanes(anchor.anchorY,[...placed,r],width).length||(Number.isFinite(anchor.preferredX)&&anchor.preferredX>r.x-10&&anchor.preferredX<r.x+r.width+10&&anchor.anchorY>r.y-10&&anchor.anchorY<r.y+r.height+10)))continue;
     const distance=Math.abs(r.y+r.height/2-item.anchorY)+Math.abs(r.x+r.width/2-(item.preferredX??width))*.8;
-    if(distance<score){score=distance;best=r;}
+    const ax=item.preferredX??width,ay=item.anchorY,tx=Math.max(r.x,Math.min(r.x+r.width,ax)),ty=Math.max(r.y,Math.min(r.y+r.height,ay));
+    const diagonal=distance+Math.abs(Math.abs(tx-ax)-Math.abs(ty-ay))*8;
+    if(diagonal<score){score=diagonal;best=r;}
    }if(best)placed.push(best);
   }
   for(const r of placed){const spans=lanes(r.anchorY,placed,width);const preferred=r.x+r.width+22;let best=null,score=Infinity;

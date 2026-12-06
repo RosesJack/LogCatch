@@ -5,4 +5,5 @@
  <path d="M206 88a54 54 0 1 0 0 80" fill="none" stroke="#68e0bd" stroke-width="20" stroke-linecap="round"/>
  <path d="M156 116h27M156 136h20" stroke="#e8f3ff" stroke-width="6" stroke-linecap="round"/>
  <circle cx="143" cy="116" r="3" fill="#f4ba55"/><circle cx="143" cy="136" r="3" fill="#f4ba55"/>
+ <g fill="none" stroke="#f4ba55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="178" cy="164" rx="34" ry="23" transform="rotate(-30 178 164)"/><path d="m153 181-32 42M155 151l8 39M171 143l9 38M188 141l9 30M149 164l49-8M157 179l44-14"/></g>
 </svg>
