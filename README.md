@@ -12,6 +12,7 @@ Windows 桌面设备日志工作台，使用 Electron + SQLite 工作线程。An
 
 | 版本 | 发布日期（北京时间） | 平台 | 下载 |
 | --- | --- | --- | --- |
+| **v1.18.5** | **2026-12-06** | Windows x64 | [安装包](https://github.com/RosesJack/LogCatch/releases/download/v1.18.5/LogCatch-Setup-1.18.5.exe) |
 | **v1.18.4** | **2026-12-06** | Windows x64 | [推荐：安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.4/LogCatch-Setup-1.18.4.exe) · [免安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.4/LogCatch-1.18.4-win-x64.exe) |
 | **v1.18.3** | **2026-12-06** | Windows x64 | [推荐：安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.3/LogCatch-Setup-1.18.3.exe) · [免安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.3/LogCatch-1.18.3-win-x64.exe) |
 | **v1.18.2** | **2026-12-06** | Windows x64 | [推荐：安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.2/LogCatch-Setup-1.18.2.exe) · [免安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.2/LogCatch-1.18.2-win-x64.exe) |
@@ -26,7 +27,7 @@ Windows 桌面设备日志工作台，使用 Electron + SQLite 工作线程。An
 | **v1.13.0** | **2026-11-30** | Windows x64，免安装，358.86 MiB | [下载 LogCatch 1.13.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.13.0/LogCatch-1.13.0-win-x64.exe) |
 | **v1.12.0** | **2026-11-29** | Windows x64，免安装，358.85 MiB | [下载 LogCatch 1.12.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.12.0/LogCatch-1.12.0-win-x64.exe) |
 
-[发布说明与产物目录](releases/v1.18.4/README.md) · [所有版本](https://github.com/RosesJack/LogCatch/releases) · [下载 SHA-256 校验值](https://github.com/RosesJack/LogCatch/releases/download/v1.18.4/SHA256SUMS.txt)
+[发布说明与产物目录](releases/v1.18.5/README.md) · [所有版本](https://github.com/RosesJack/LogCatch/releases) · [下载 SHA-256 校验值](https://github.com/RosesJack/LogCatch/releases/download/v1.18.5/SHA256SUMS.txt)
 
 产物统一放在本地 `releases/v<版本号>/`，包含 EXE、版本清单和校验值。GitHub 上的 EXE 由 Releases 托管，不提交进源码仓库，避免超过 [GitHub 普通文件 100 MiB 限制](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)。
 
@@ -327,3 +328,14 @@ LogCatch 采用 [Apache License 2.0](LICENSE)，版权声明见 [NOTICE](NOTICE)
 - 修复快速滚动虚拟列表后空白、需要再次滚动才刷新的问题：限制渲染位置、完善虚拟窗口标识，并在滚动结束后主动校正显示。
 - 全部日志与命中结果标题栏的可点击操作加入 Dock 悬停放大，去掉按钮框，兼容减少动态效果设置。
 - 标注区未展开时显示左箭头，展开后显示右箭头。
+
+
+## v1.18.5 · 2026-12-06
+
+- 安装时为桌面和开始菜单快捷方式指定带版本号的独立图标资源并刷新 Shell，避免旧图标缓存。
+- 关于移到操作区末尾，设备框加宽一倍，刷新改为常见双弧形箭头；打开日志直接进入多选文件对话框。
+- 文件右键打开新项目窗口；同次多选合并到同一新窗口，不替换已有窗口。
+- 两块日志标题栏及中部分页区域统一主题背景：深色蓝色、浅色灰色，页码输入框透明。
+- 标注定位显示定位中和条目进度，后一次点击取消旧扫描并优先处理；只有目标行真正进入视口且高亮后才结束，加载中目标未读入时持续等待。
+- 查询完成主动通知界面，结合结果页状态结束搜索 loading，防止过期忙碌状态重启动画。
+- 后续在线更新说明按安装包流程展示，不再将更新描述为直接运行程序包。

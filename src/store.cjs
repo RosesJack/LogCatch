@@ -3,14 +3,14 @@ const { DatabaseSync }=require('node:sqlite');
 const {normalizeRules,matches}=require('./core.cjs');
 const db=new DatabaseSync(workerData.path);
 db.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA cache_size=-8192; PRAGMA journal_size_limit=8388608; CREATE TABLE IF NOT EXISTS logs(id INTEGER PRIMARY KEY, text TEXT NOT NULL, bytes INTEGER NOT NULL, matched INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS match_id ON logs(matched,id)');
-let options={regex:false,level:''};let rules=[], mode='any',sensitive=false, revision=0,indexing=false,indexCursor=0;
+let noteResolveToken=0;let options={regex:false,level:''};let rules=[], mode='any',sensitive=false, revision=0,indexing=false,indexCursor=0;
 let {n:total,b:bytes}=db.prepare('SELECT count(*) n,coalesce(sum(bytes),0) b FROM logs').get();
 db.exec('UPDATE logs SET matched=0');
 let matchedTotal=0;
 let evicted=0,seq=Number(db.prepare('SELECT coalesce(max(id),0) n FROM logs').get().n);
 const insert=db.prepare('INSERT INTO logs VALUES(?,?,?,?)');
 const {FileIndex}=require('./files.cjs');
-const files=new FileIndex(workerData.path+'.files');let fileMode=false;
+const files=new FileIndex(workerData.path+'.files');let fileMode=false;files.onStateChange=()=>{if(fileMode)parentPort.postMessage({event:'query-state',revision:files.revision,indexing:files.indexing});};
 function trim(){
  while(total>250000 || bytes>256*1024*1024){
  const old=db.prepare('SELECT id,bytes,matched FROM logs ORDER BY id LIMIT 2000').all();
@@ -23,13 +23,13 @@ function reindex(version){
  const rows=db.prepare('SELECT id,text,matched FROM logs WHERE id>? ORDER BY id LIMIT 2000').all(indexCursor);
  const update=db.prepare('UPDATE logs SET matched=? WHERE id=?');
  db.exec('BEGIN');try{for(const r of rows){const hit=+matches(r.text,rules,mode,sensitive,options);update.run(hit,r.id);matchedTotal+=hit-r.matched;}db.exec('COMMIT');}catch(e){db.exec('ROLLBACK');throw e;}
- if(rows.length){indexCursor=rows.at(-1).id;setImmediate(()=>{try{reindex(version)}catch(e){parentPort.postMessage({event:'error',message:e.message})}});}else indexing=false;
+ if(rows.length){indexCursor=rows.at(-1).id;setImmediate(()=>{try{reindex(version)}catch(e){parentPort.postMessage({event:'error',message:e.message})}});}else{indexing=false;if(!fileMode)parentPort.postMessage({event:'query-state',revision,indexing:false});}
 }
 parentPort.on('message',msg=>{try{
  const {id}=msg;let type=msg.type,result;if(type==='clear-live-only'){if(fileMode){parentPort.postMessage({id,result:{revision,annotationsOnly:true}});return;}type='clear';}
  const emptyQuery=fileMode?!files.options?.rules?.length&&!files.options?.level:!rules.length&&!options.level;if(emptyQuery&&((msg.filtered&&['export-all','clear-range'].includes(type))||(type==='locate'&&msg.direction)))throw Error('当前没有筛选条件或命中结果');
  if(type==='note-check'){if(fileMode?files.indexing:indexing){parentPort.postMessage({id,result:{deferred:true}});return;}require('./note-check.cjs').checkNotes({db:fileMode?files.db:db,files,fileMode,entries:msg.entries,includeUnknown:!!msg.includeUnknown,revision,currentRevision:()=>revision}).then(result=>parentPort.postMessage({id,result})).catch(e=>parentPort.postMessage({id,error:e.message}));return;}
- if(type==='note-resolve'){if(fileMode&&files.scanning)throw Error('文件正在扫描，请待原始行加载后重试');require('./note-resolve.cjs').resolveNote({db:fileMode?files.db:db,files,fileMode,key:msg.key,context:msg.context,revision,currentRevision:()=>revision}).then(row=>parentPort.postMessage({id,result:row})).catch(e=>parentPort.postMessage({id,error:e.message}));return;}
+ if(type==='note-resolve-cancel'){noteResolveToken++;parentPort.postMessage({id,result:true});return;}if(type==='note-resolve'){const token=++noteResolveToken;if(fileMode&&files.scanning&&(!msg.context||!files.db.prepare('SELECT id FROM lines WHERE file=? AND offset=?').get(files.files.indexOf(msg.context.file),msg.context.offset))){parentPort.postMessage({id,result:{pending:true}});return;}require('./note-resolve.cjs').resolveNote({db:fileMode?files.db:db,files,fileMode,key:msg.key,context:msg.context,revision,currentRevision:()=>revision,cancelled:()=>token!==noteResolveToken}).then(row=>parentPort.postMessage({id,result:row})).catch(e=>parentPort.postMessage({id,error:e.message}));return;}
  if(type==='find-page'){require('./find.cjs').findRows(msg.rows,msg.query,msg.options||{}).then(result=>parentPort.postMessage({id,result})).catch(error=>parentPort.postMessage({id,error:error.message}));return;}
  if(type==='clear-range'){if(fileMode)throw Error('本地文件模式不能清理日志内容');if(msg.revision!==revision)throw Error('日志源或查询已改变，请重新选择清理范围');if(fileMode?files.indexing:indexing)throw Error('请等待索引完成后清理');const removed=require('./clear.cjs').clearRange(fileMode?files.db:db,fileMode?'lines':'logs',msg);revision++;if(fileMode){files.revision=revision;files.total=Number(files.db.prepare('SELECT count(*) n FROM lines').get().n);files.matchedTotal=Number(files.db.prepare('SELECT count(*) n FROM lines WHERE matched=1').get().n);}else{const stats=db.prepare('SELECT count(*) n,coalesce(sum(bytes),0) b,coalesce(sum(matched),0) m FROM logs').get();total=Number(stats.n);bytes=Number(stats.b);matchedTotal=Number(stats.m);}parentPort.postMessage({id,result:{removed,revision}});return;}
  if(type==='export-all'){if(fileMode?files.indexing:indexing)throw Error('请等待索引完成后再导出全部页');require('./exporter.cjs').exportLogs({dbPath:workerData.path+(fileMode?'.files':''),filePaths:fileMode?[...files.files]:null,destination:msg.destination,filtered:!!msg.filtered,progress:data=>parentPort.postMessage({event:'export-progress',...data})}).then(result=>parentPort.postMessage({id,result})).catch(error=>parentPort.postMessage({id,error:error.message}));return;}

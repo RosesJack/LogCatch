@@ -1,6 +1,6 @@
 {
   "name": "logcatch",
-  "version": "1.18.4",
+  "version": "1.18.5",
   "description": "Android & HarmonyOS NEXT live log workbench",
   "main": "src/main.cjs",
   "author": "LogCatch",

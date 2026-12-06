@@ -1,4 +1,12 @@
 !macro customInstall
+  File /oname=$INSTDIR\LogCatch-icon-${VERSION}.ico "${PROJECT_DIR}\src\assets\logcatch.ico"
+  ${If} ${FileExists} "$newDesktopLink"
+    CreateShortCut "$newDesktopLink" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "" "$INSTDIR\LogCatch-icon-${VERSION}.ico"
+  ${EndIf}
+  ${If} ${FileExists} "$newStartMenuLink"
+    CreateShortCut "$newStartMenuLink" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "" "$INSTDIR\LogCatch-icon-${VERSION}.ico"
+  ${EndIf}
+  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
   WriteRegStr HKCU "Software\Classes\*\shell\LogCatch" "MultiSelectModel" "Document"
   WriteRegStr HKCU "Software\Classes\*\shell\LogCatch" "" "使用 LogCatch 打开"
   WriteRegStr HKCU "Software\Classes\*\shell\LogCatch" "Icon" "$INSTDIR\LogCatch.exe"
@@ -6,5 +14,6 @@
 !macroend
 
 !macro customUnInstall
+  Delete "$INSTDIR\LogCatch-icon-*.ico"
   DeleteRegKey HKCU "Software\Classes\*\shell\LogCatch"
 !macroend
