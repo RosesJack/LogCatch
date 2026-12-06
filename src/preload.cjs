@@ -4,6 +4,7 @@ api.uiReady=()=>ipcRenderer.send('ui-ready');
 api.onExportProgress=fn=>ipcRenderer.on('export-progress',(_,data)=>fn(data));
 api.onUpdateState=fn=>ipcRenderer.on('update-state',(_,data)=>fn(data));api.onUpdateReminder=fn=>ipcRenderer.on('update-reminder',(_,data)=>fn(data));
 api.onAnnotationsChanged=fn=>ipcRenderer.on('annotations-changed',()=>fn());
+api.onExternalFiles=fn=>ipcRenderer.on('external-files-opened',(_,data)=>fn(data));
 api.onChanged=fn=>ipcRenderer.on('changed',()=>fn());
 api.onFullscreen=fn=>ipcRenderer.on('fullscreen',(_,value)=>fn(value));
 api.onHits=fn=>{const listener=(_,data)=>fn(data);ipcRenderer.on('hits',listener);return ()=>ipcRenderer.removeListener('hits',listener);};contextBridge.exposeInMainWorld('logcatch',api);

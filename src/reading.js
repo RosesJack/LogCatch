@@ -15,10 +15,10 @@
  window.continuousPage=(name,data)=>{const buffer=buffers[name];if(!buffer)return data;if(buffer.page!==data.page||buffer.revision!==data.revision||buffer.orderVersion!==data.orderVersion){delete buffers[name];return data;}const rows=data.pageRows||data.rows;return {...data,pageRows:rows,rows:[...buffer.prefix,...rows,...buffer.suffix]};};
  async function advance(name,event){
   if(!event.deltaY||loading[name]||paused||selectionHeld()||window.localFindHold?.(name))return;const body=$(name+'-body'),old=views[name].data,down=event.deltaY>0;
-  if(!old||old.indexing||(down?old.page>=old.pages:old.page<=1)||(down?body.scrollHeight-body.scrollTop-body.clientHeight:body.scrollTop)>160)return;
+  if(!old||(down?old.page>=old.pages:old.page<=1)||(down?body.scrollHeight-body.scrollTop-body.clientHeight:body.scrollTop)>160)return;
   loading[name]=true;try{
    const generation=ruleGeneration,size=pageSizes[name];const next=await api.page({page:old.page+(down?1:-1),filtered:name==='hit'});
-   if(views[name].data!==old||generation!==ruleGeneration||size!==pageSizes[name]||next.revision!==old.revision||selectionHeld())return;
+   if(views[name].page!==old.page||views[name].data?.revision!==old.revision||generation!==ruleGeneration||size!==pageSizes[name]||next.revision!==old.revision||selectionHeld())return;
    const current=old.pageRows||old.rows,prefix=down?current.slice(-100):[],suffix=down?[]:current.slice(0,100);
    const rect=body.getBoundingClientRect();const anchor=[...body.querySelectorAll('.log-row')].find(n=>n.getBoundingClientRect().bottom>rect.top);const id=anchor?.dataset.id,offset=anchor?anchor.getBoundingClientRect().top-rect.top:0;
    const combined=[...prefix,...next.rows,...suffix];const index=combined.findIndex(row=>String(row.id)===id);

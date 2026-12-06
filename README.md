@@ -12,6 +12,7 @@ Windows 桌面设备日志工作台，使用 Electron + SQLite 工作线程。An
 
 | 版本 | 发布日期（北京时间） | 平台 | 下载 |
 | --- | --- | --- | --- |
+| **v1.18.2** | **2026-12-06** | Windows x64 | [推荐：安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.2/LogCatch-Setup-1.18.2.exe) · [免安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.2/LogCatch-1.18.2-win-x64.exe) |
 | **v1.18.1** | **2026-12-06** | Windows x64 | [推荐：安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.1/LogCatch-Setup-1.18.1.exe) · [免安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.1/LogCatch-1.18.1-win-x64.exe) |
 | **v1.18.0** | **2026-12-06** | Windows x64 | [推荐：安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.0/LogCatch-Setup-1.18.0.exe) · [免安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.0/LogCatch-1.18.0-win-x64.exe) |
 | **v1.17.0** | **2026-12-04** | Windows x64，免安装，359.05 MiB | [下载 LogCatch 1.17.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.17.0/LogCatch-1.17.0-win-x64.exe) |
@@ -23,7 +24,7 @@ Windows 桌面设备日志工作台，使用 Electron + SQLite 工作线程。An
 | **v1.13.0** | **2026-11-30** | Windows x64，免安装，358.86 MiB | [下载 LogCatch 1.13.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.13.0/LogCatch-1.13.0-win-x64.exe) |
 | **v1.12.0** | **2026-11-29** | Windows x64，免安装，358.85 MiB | [下载 LogCatch 1.12.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.12.0/LogCatch-1.12.0-win-x64.exe) |
 
-[发布说明与产物目录](releases/v1.18.1/README.md) · [所有版本](https://github.com/RosesJack/LogCatch/releases) · [下载 SHA-256 校验值](https://github.com/RosesJack/LogCatch/releases/download/v1.18.1/SHA256SUMS.txt)
+[发布说明与产物目录](releases/v1.18.2/README.md) · [所有版本](https://github.com/RosesJack/LogCatch/releases) · [下载 SHA-256 校验值](https://github.com/RosesJack/LogCatch/releases/download/v1.18.2/SHA256SUMS.txt)
 
 产物统一放在本地 `releases/v<版本号>/`，包含 EXE、版本清单和校验值。GitHub 上的 EXE 由 Releases 托管，不提交进源码仓库，避免超过 [GitHub 普通文件 100 MiB 限制](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)。
 
@@ -97,8 +98,8 @@ node test/ui.cjs
 ## 新增：全屏与多文件 / 大文件
 
 - 日志监视器右上角「全屏日志」进入沉浸模式，隐藏顶部、侧边栏和规则区，双日志面板占满屏幕。Esc 或「退出全屏」恢复。
-- 「打开日志文件」可同时选择最多 100 个 UTF-8 文本文件，按选择顺序合并显示，每行标记来源文件（悬停显示完整路径）。不自动按时间重新排序。
-- 文件按 64 KiB 分块扫描，SQLite 仅记录文件编号、行字节偏移、长度和命中状态；正文按当前页从原文件读取。不受实时缓存 25 万行 / 256 MiB 限制，所有行都可分页查看。页码旁可输入页数并按 Enter 跳转。
+- 「打开日志文件」可同时选择最多 1000 个 UTF-8 文本文件，按各文件首行时间排序文件，再保留文件内部原始行序；每行标记来源文件（悬停显示完整路径）。
+- 文件按 1 MiB 分块扫描，SQLite 仅记录文件编号、行字节偏移、长度和命中状态；正文按当前页从原文件读取。不受实时缓存 25 万行 / 256 MiB 限制，所有行都可分页查看。页码旁可输入页数并按 Enter 跳转。
 - 文件模式使用与实时日志独立的索引，不覆盖已采集的实时日志。开始采集或演示会切回实时缓存。索引时可以浏览已处理的行，点击停止可中止扫描并保留已完成部分。
 - 关键词修改后重新扫描文件索引；超长行显示和关键词匹配均使用最多前 16,384 字符。文件模式支持 UTF-8（含 BOM）与 CRLF/LF；UTF-16、GBK 请先转为 UTF-8。
 - 查看期间请勿修改、移动或删除源文件；发生变化后重新打开。文件索引占用额外磁盘空间，位置为 `logs.sqlite.files`，下次打开文件重新建立。原始文件不会修改。
@@ -254,11 +255,11 @@ LogCatch 采用 [Apache License 2.0](LICENSE)，版权声明见 [NOTICE](NOTICE)
 
 ## v1.17.0 · 2026-12-04
 
-- 本地日志支持多文件与目录（含子目录，最多 1000 个 log/txt/out/trace 文件）。磁盘索引完成后，按每个文件第一行开头的时间排列文件，再按文件原始行序展示，不混排不同文件的行。首行缺少年份/日期时使用文件修改日期补全；首行无法识别时间的文件排在末尾，时间相同保持输入顺序。排序期间显示临时文件顺序。
+- 本地日志支持多选文件（最多 1000 个），安装版支持文件右键“使用 LogCatch 打开”；目录打开入口已移除。磁盘索引完成后，按每个文件第一行开头的时间排列文件，再按文件原始行序展示，不混排不同文件的行。首行缺少年份/日期时使用文件修改日期补全；首行无法识别时间的文件排在末尾，时间相同保持输入顺序。先确定文件顺序再顺序建索引，已加载的行可先查看。
 - 向下滚动接近页尾自动加载下一页，向上滚动接近页首自动加载上一页，保留最多 100 行邻页上下文以衔接；不无限累积历史页。导出本页及按页清理仍按实际页操作。
 - 主题配置支持 JSON 导入导出，包含界面/日志字体、背景和级别颜色。
 - 日志行右键可添加、编辑或删除标注；按源文件、字节偏移与原文摘要绑定，翻页、筛选、时间排序及重新打开同一未修改文件后保留。标注独立存储，不修改日志文件，最多 10000 条、每条 2000 字。
-- 右下角按钮或 Ctrl+Shift+H 一键收起/展开上下工具区，收起后保留浮动恢复按钮。
+- 底部每页信息旁的绿色双箭头或 Ctrl+Shift+H 一键收起/展开工具区，收起后保留固定位置的状态栏恢复入口。
 
 - 行标注改为常驻文字气泡，点击编辑；长内容省略并可悬停查看完整标注，不改变虚拟列表行高。
 - 启动时在首帧前加载保存的主题，窗口背景同步初始化；页内查找框及底层采用主题色，避免浅色启动和查找淡入时闪黑。
@@ -282,3 +283,17 @@ LogCatch 采用 [Apache License 2.0](LICENSE)，版权声明见 [NOTICE](NOTICE)
 
 - 顶部筛选新增全词匹配，支持正则与 Unicode 单词边界；顶部及页内选项均以灰色/绿色图标表示未选/选中。
 - 标注默认使用约 45° 斜直线，自动布局优先斜向放置并避让相邻气泡，保留手动设置。
+
+## v1.18.2 · 2026-12-06
+
+- 工具栏合并为一行，去掉独立 Logo 行；搜索选项内嵌输入框，关键词颜色位于 AND/OR 前，搜索、追加、清除条件紧随其后。应用功能从打开日志起分组，宽度不足时自动收进省略号。
+- 分页、复制、导出移入各日志标题栏，移除底部操作区；每页行数在导出菜单中设置。标注开关使用无底色、无边框的绿色左右箭头。
+- 底部每页信息旁提供绿色双箭头收起/展开工具区；工具区展开时箭头向下、收起时向上，状态栏文字与开关位置保持不变。
+- 第一行可点击控件增加 Dock 风格悬停放大及邻近联动，最大约 48%；悬停时隐藏外框与底色，移开恢复，兼容减少动态效果设置。
+- HDC 使用 HMOS 图标，随配色明暗反色；工具栏、菜单和窗口继续同步主题。
+- 无关键词且无级别条件时，命中区直接为空，不再扫描原文；查询索引重建期间已有标注仍可定位。搜索进度使用固定位置的旋转圆环。
+- 本地文件使用 1 MiB 分块、最多约 4 MiB 原文缓存和每批 512 行索引写入；查询仅更新变化的命中状态。多文件先按各文件首行时间排序，再顺序扫描，避免对数千万行整表排序重写。
+- 扫描中修改查询不再从头读文件；后台加载期间支持滚动衔接已加载的相邻页。
+- 移除目录打开，保留最多 1000 个文件多选。安装版增加文件右键“使用 LogCatch 打开”，合并资源管理器多选产生的独立请求并转交已运行实例。Windows 11 可在“显示更多选项”中找到，卸载时移除入口。
+
+本机测试 4 文件约 2.46 GiB、48,480,004 行：首批日志实际界面约 1.6 秒可见，完整索引约 38.4 秒（此前约 75.9 秒）。首屏显示与完整索引完成是不同阶段，实际耗时取决于磁盘、系统负载和查询复杂度，不保证完整扫描几秒内完成。
