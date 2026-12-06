@@ -29,7 +29,7 @@
  for(const node of [open,$('device-toggle'),$('favorites-toggle'),document.querySelector('.header-reading'),more])header.append(node);
  for(const name of ['all','hit']){const size=$(name+'-size').closest('label');const setting=document.createElement('div');setting.className='menu-setting';setting.append(size);menus.find(m=>m.button.id===name+'-export-menu').menu.append(setting);$(name+'-last').textContent='» 到最新';$(name+'-last').title='跳转到最新页';}
  const prior=window.updateDeviceIcons;
- window.updateDeviceIcons=stats=>{prior(stats);const running=!$('stop').disabled;const file=document.body.classList.contains('file-mode');$('start').hidden=running;$('stop').hidden=!running;for(const [id,text]of [['start','开始'],['stop','停止']]){const b=$(id);b.classList.add('capture-action');b.querySelector('.capture-caption')?.remove();if(id==='stop'){const caption=document.createElement('span');caption.className='capture-caption';caption.textContent=text;b.append(caption);}}};
+ window.updateDeviceIcons=stats=>{prior(stats);const running=!$('stop').disabled;const file=document.body.classList.contains('file-mode');$('start').hidden=running;$('stop').hidden=!running;for(const [id,text]of [['start','开始'],['stop','停止']]){const b=$(id);b.classList.add('capture-action');b.querySelector('.capture-caption')?.remove();}};
  window.updateDeviceIcons();
  document.addEventListener('pointerdown',event=>{for(const m of menus)if(!m.button.contains(event.target)&&!m.menu.contains(event.target))m.close();},true);
  document.addEventListener('keydown',event=>{if(event.key==='Escape')for(const m of menus){if(!m.menu.hidden){m.close();m.button.focus();}}});

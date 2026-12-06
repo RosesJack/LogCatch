@@ -1,6 +1,6 @@
 (()=>{
- const bar=document.querySelector('.top-controls'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
- const selector='button,.icon-check,.query-color';
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');for(const bar of document.querySelectorAll('.top-controls,.panel-head')){
+ const selector='button,.icon-check,.query-color,summary,label:has(input[type=checkbox])';
  let frame=null,x=null;
  function controls(){return [...bar.querySelectorAll(selector)].filter(node=>!node.closest('[hidden]')&&!node.disabled&&node.getClientRects().length);}
  function reset(){x=null;if(frame!==null)cancelAnimationFrame(frame);frame=null;for(const node of bar.querySelectorAll('.dock-control'))node.style.removeProperty('--dock-scale');}
@@ -9,4 +9,5 @@
  }
  bar.addEventListener('pointermove',event=>{if(event.pointerType==='touch')return;x=event.clientX;if(frame===null)frame=requestAnimationFrame(draw);},{passive:true});
  bar.addEventListener('pointerleave',reset);bar.addEventListener('pointercancel',reset);window.addEventListener('blur',reset);reduce.addEventListener('change',reset);
+ }
 })();
