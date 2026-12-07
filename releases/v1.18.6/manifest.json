@@ -1,0 +1,17 @@
+{
+  "version": "1.18.6",
+  "releaseDate": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "platform": "Windows",
+  "architecture": "x64",
+  "file": "LogCatch-1.18.6-win-x64.exe",
+  "sizeBytes": 377075760,
+  "sha256": "d02ef095bbbee6bcac144dd28d188e5adba2f822086b8806748159c0810fda39",
+  "commit": "db487dc0f4763278801375705c009030120a0f20",
+  "downloadUrl": "https://github.com/RosesJack/LogCatch/releases/download/v1.18.6/LogCatch-1.18.6-win-x64.exe",
+  "installer": {
+    "file": "LogCatch-Setup-1.18.6.exe",
+    "sizeBytes": 123140829,
+    "sha256": "89b0cd68cf7111831798177996b78020b9e444e7c8a041b2f3adec480ab60af3"
+  }
+}
