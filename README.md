@@ -12,6 +12,7 @@ Windows 桌面设备日志工作台，使用 Electron + SQLite 工作线程。An
 
 | 版本 | 发布日期（北京时间） | 平台 | 下载 |
 | --- | --- | --- | --- |
+| **v1.18.6** | **2026-12-08** | Windows x64 | [下载安装包](https://github.com/RosesJack/LogCatch/releases/download/v1.18.6/LogCatch-Setup-1.18.6.exe) |
 | **v1.18.5** | **2026-12-06** | Windows x64 | [安装包](https://github.com/RosesJack/LogCatch/releases/download/v1.18.5/LogCatch-Setup-1.18.5.exe) |
 | **v1.18.4** | **2026-12-06** | Windows x64 | [推荐：安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.4/LogCatch-Setup-1.18.4.exe) · [免安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.4/LogCatch-1.18.4-win-x64.exe) |
 | **v1.18.3** | **2026-12-06** | Windows x64 | [推荐：安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.3/LogCatch-Setup-1.18.3.exe) · [免安装版](https://github.com/RosesJack/LogCatch/releases/download/v1.18.3/LogCatch-1.18.3-win-x64.exe) |
@@ -27,7 +28,7 @@ Windows 桌面设备日志工作台，使用 Electron + SQLite 工作线程。An
 | **v1.13.0** | **2026-11-30** | Windows x64，免安装，358.86 MiB | [下载 LogCatch 1.13.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.13.0/LogCatch-1.13.0-win-x64.exe) |
 | **v1.12.0** | **2026-11-29** | Windows x64，免安装，358.85 MiB | [下载 LogCatch 1.12.0 EXE](https://github.com/RosesJack/LogCatch/releases/download/v1.12.0/LogCatch-1.12.0-win-x64.exe) |
 
-[发布说明与产物目录](releases/v1.18.5/README.md) · [所有版本](https://github.com/RosesJack/LogCatch/releases) · [下载 SHA-256 校验值](https://github.com/RosesJack/LogCatch/releases/download/v1.18.5/SHA256SUMS.txt)
+[发布说明与产物目录](releases/v1.18.6/README.md) · [所有版本](https://github.com/RosesJack/LogCatch/releases) · [下载 SHA-256 校验值](https://github.com/RosesJack/LogCatch/releases/download/v1.18.6/SHA256SUMS.txt)
 
 产物统一放在本地 `releases/v<版本号>/`，包含 EXE、版本清单和校验值。GitHub 上的 EXE 由 Releases 托管，不提交进源码仓库，避免超过 [GitHub 普通文件 100 MiB 限制](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)。
 
@@ -301,7 +302,13 @@ LogCatch 采用 [Apache License 2.0](LICENSE)，版权声明见 [NOTICE](NOTICE)
 
 本机测试 4 文件约 2.46 GiB、48,480,004 行：首批日志实际界面约 1.6 秒可见，完整索引约 38.4 秒（此前约 75.9 秒）。首屏显示与完整索引完成是不同阶段，实际耗时取决于磁盘、系统负载和查询复杂度，不保证完整扫描几秒内完成。
 
-## 缓存清理
+## 项目管理与缓存清理
+
+省略号菜单中的「项目管理与缓存」支持查看和清理各项目的数据库、索引和标注，不删除源日志、设置和收藏。「关于」固定在菜单末尾，菜单不再重复提供工具栏垃圾桶入口。
+
+工具栏垃圾桶仅作用于当前项目：实时模式清空日志与标注，文件模式只清除标注并保留日志索引。项目管理中的清理则删除该项目的完整磁盘缓存。
+
+已关闭且保留缓存的项目支持「打开项目」，在新窗口恢复。实时项目恢复缓存日志和标注，不自动开始采集；文件项目保留标注并优先复用完整索引及相同条件的命中结果，源文件必须仍可访问。使用中的项目、旧版本无项目记录的缓存和已彻底清理的项目不能恢复。
 
 ![项目缓存管理：按实例统计并清理缓存](docs/readme-assets/cache-manager.png)
 
@@ -339,3 +346,26 @@ LogCatch 采用 [Apache License 2.0](LICENSE)，版权声明见 [NOTICE](NOTICE)
 - 标注定位显示定位中和条目进度，后一次点击取消旧扫描并优先处理；只有目标行真正进入视口且高亮后才结束，加载中目标未读入时持续等待。
 - 查询完成主动通知界面，结合结果页状态结束搜索 loading，防止过期忙碌状态重启动画。
 - 后续在线更新说明按安装包流程展示，不再将更新描述为直接运行程序包。
+
+## 搜索任务与性能（未发布）
+
+- 演示、ADB/HDC 路径、自动查找和关于固定放入更多菜单；其他操作按可用宽度收纳。
+- 状态栏显示搜索进度和取消入口；更改条件时清空命中窗口，任务完成后显示结果。当前缓存清理、失败和取消均复位 loading。
+- 文件索引使用仅记录命中行的部分索引，减少空命中状态索引写入；不重复保存各行相同的文件时间。文字查询预编译条件，顺序读取原文，只将命中行写回索引。
+- 本机同组约 2.46 GiB、48,480,004 行：完整索引约 32.4 秒（此前约 38.4 秒）；error 查询约 36.0 秒（本轮优化前约 70.6 秒），均无命中。耗时因系统负载和条件而异。
+- Windows 静态右键入口采用 Player 多选模式，范围从默认 15 项扩大至 100 项；超过该系统限制可使用应用内多选文件（最多 1000 个）。参考：https://learn.microsoft.com/en-us/windows/win32/shell/how-to-employ-the-verb-selection-model
+
+## 本地项目恢复优化 · 2026-12-08
+
+- 保留文件索引数据库，不再在启动时删除索引表。完整索引记录源文件身份、大小、修改时间、首尾采样和查询条件，未变化时直接恢复行数和命中结果。
+- 追加日志时保留前缀索引，重新处理末行和后续文件，维持多文件顺序；截断、替换或内容修改时重建。搜索条件变化时只重查，不重建行索引。
+- 旧缓存缺少完整性记录、索引中断或查询中断时安全重建或重新查询。首次升级可能仍需重建一次。索引缓存仅保存偏移，不保存源日志正文，源文件必须存在。
+
+## v1.18.6 · 2026-12-08
+
+- 启动恢复上次关闭的项目；右键打开文件始终创建新项目。项目管理移入更多菜单，关于置底，支持打开历史项目。
+- 文件索引及相同条件命中结果持久化复用，追加日志增量处理；替换、截断和未完成索引安全重建。旧缓存首次需重建一次。
+- 搜索提供进度与取消，条件变化先清空结果，再陆续显示命中；有结果时仅从全部日志布局自动切到命中，清空条件返回全部日志。
+- 优化大文件索引、流式查询和多选文件右键打开。
+- 统一当前项目清理与项目磁盘缓存清理的提示；清理后同步清空日志、标注、计数及翻页状态并移除项目记录。
+- 标注展开图标改为尖括号，更多菜单移除 HDC 图标。

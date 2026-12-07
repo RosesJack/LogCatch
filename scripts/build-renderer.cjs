@@ -2,7 +2,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 function build(){
  const root=path.join(__dirname,'..','src');
- const files=['motion.js','log-level.js','renderer.js','about.js','splitter.js','workspace.js','reading.js','annotation-route.js','annotation-layout.js','annotation-floats.js','annotation-sidebar.js','compact-layout.js','toolbar-enhancements.js','control-icons.js','refined-toolbar.js','cache-manager.js','toolbar-dock.js','startup.js'];
+ const files=['motion.js','log-level.js','renderer.js','about.js','splitter.js','workspace.js','reading.js','annotation-route.js','annotation-layout.js','annotation-floats.js','annotation-sidebar.js','compact-layout.js','toolbar-enhancements.js','control-icons.js','refined-toolbar.js','cache-manager.js','toolbar-dock.js','search-task.js','startup.js'];
  fs.writeFileSync(path.join(root,'app.bundle.js'),files.map(file=>'\nperformance.mark('+JSON.stringify(file)+');\n// '+file+'\n'+fs.readFileSync(path.join(root,file),'utf8')+'\n;').join('\n'));
 }
 module.exports=build;

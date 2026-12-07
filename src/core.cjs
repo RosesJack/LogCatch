@@ -26,3 +26,5 @@ class LineDecoder {
 const PAGE_SIZES=[50,100,200,500,1000];
 function pageSize(value){return Number.isInteger(Number(value))&&Number(value)>=50&&Number(value)<=20000?Number(value):200;}
 module.exports={PAGE_SIZES,pageSize,normalizeRules,matches,LineDecoder,MAX_LINE};
+
+function compileMatcher(rules,mode,sensitive,options={}){if(options.regex||options.wholeWord||options.level)return text=>matches(text,rules,mode,sensitive,options);if(!rules.length)return ()=>false;const terms=rules.map(r=>sensitive?r.text:r.text.toLowerCase());return text=>{const value=sensitive?text:text.toLowerCase();for(const term of terms){const found=value.includes(term);if(mode==='all'&&!found)return false;if(mode!=='all'&&found)return true;}return mode==='all';};}module.exports.compileMatcher=compileMatcher;

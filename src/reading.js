@@ -11,7 +11,7 @@
  window.appendAnnotationAction=(menu,row)=>{if(!row?.noteKey)return;const button=document.createElement('button');button.textContent=notes[row.noteKey]?'编辑此行标注':'标注此行';button.setAttribute('role','menuitem');button.onclick=()=>{closeCopyMenu();open(row);};menu.append(button);};
  $('annotation-close').onclick=()=>ux.close(panel);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)ux.close(panel);});
  const save=text=>action(async()=>{if(!editing)return;notes=await api.annotations({key:editing.noteKey,text,row:editing});refresh();ux.close(panel);notice('标注已保存；翻页、筛选和重新打开同一文件时仍跟随原始行。');});$('annotation-save').onclick=()=>save($('annotation-text').value);$('annotation-remove').onclick=()=>save('');
- const buffers={},loading={};
+ const buffers={},loading={};window.resetContinuousPages=()=>{for(const name of ['all','hit']){delete buffers[name];delete loading[name];}};
  window.continuousPage=(name,data)=>{const buffer=buffers[name];if(!buffer)return data;if(buffer.page!==data.page||buffer.revision!==data.revision||buffer.orderVersion!==data.orderVersion){delete buffers[name];return data;}const rows=data.pageRows||data.rows;return {...data,pageRows:rows,rows:[...buffer.prefix,...rows,...buffer.suffix]};};
  async function advance(name,event){
   if(!event.deltaY||loading[name]||paused||selectionHeld()||window.localFindHold?.(name))return;const body=$(name+'-body'),old=views[name].data,down=event.deltaY>0;
