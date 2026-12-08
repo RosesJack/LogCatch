@@ -1,13 +1,15 @@
 const MAX_LINE = 16384;
 function normalizeRules(rules) {
   if (!Array.isArray(rules) || rules.length > 20) throw Error('最多支持 20 个关键词');
-  return rules.filter(r => r && typeof r.text === 'string' && r.text.trim()).map(r => ({text:r.text.trim().slice(0,200), color:/^#[0-9a-f]{6}$/i.test(r.color)?r.color:'#5eead4'}));
+  return rules.filter(r => r && typeof r.text === 'string' && r.text.trim()).map(r => ({text:r.text.trim().slice(0,200), negate:!!r.negate, disabled:!!r.disabled, color:/^#[0-9a-f]{6}$/i.test(r.color)?r.color:'#5eead4'}));
 }
 function matches(text, rules, mode, sensitive, options={}) {
+  rules=rules.filter(r=>!r.disabled);
   const {levels,logLevel,pattern}=require('./query.cjs');if(options.level){const level=logLevel(text);if(!level||levels.indexOf(level)<levels.indexOf(options.level))return false;}
   if (!rules.length) return !!options.level;
   const value = sensitive ? text : text.toLowerCase();
-  const test = r => options.wholeWord? !require('./find.cjs').occurrences(text,r.text,{regex:options.regex,sensitive,scope:'word'}).next().done:options.regex?pattern(r.text,sensitive).matcher(text).find():value.includes(sensitive ? r.text : r.text.toLowerCase());
+  const positive = r => options.wholeWord? !require('./find.cjs').occurrences(text,r.text,{regex:options.regex,sensitive,scope:'word'}).next().done:options.regex?pattern(r.text,sensitive).matcher(text).find():value.includes(sensitive ? r.text : r.text.toLowerCase());
+  const test=r=>r.negate?!positive(r):positive(r);
   return mode === 'all' ? rules.every(test) : rules.some(test);
 }
 class LineDecoder {
@@ -27,4 +29,4 @@ const PAGE_SIZES=[50,100,200,500,1000];
 function pageSize(value){return Number.isInteger(Number(value))&&Number(value)>=50&&Number(value)<=20000?Number(value):200;}
 module.exports={PAGE_SIZES,pageSize,normalizeRules,matches,LineDecoder,MAX_LINE};
 
-function compileMatcher(rules,mode,sensitive,options={}){if(options.regex||options.wholeWord||options.level)return text=>matches(text,rules,mode,sensitive,options);if(!rules.length)return ()=>false;const terms=rules.map(r=>sensitive?r.text:r.text.toLowerCase());return text=>{const value=sensitive?text:text.toLowerCase();for(const term of terms){const found=value.includes(term);if(mode==='all'&&!found)return false;if(mode!=='all'&&found)return true;}return mode==='all';};}module.exports.compileMatcher=compileMatcher;
+function compileMatcher(rules,mode,sensitive,options={}){rules=rules.filter(r=>!r.disabled);if(rules.some(r=>r.negate)||options.regex||options.wholeWord||options.level)return text=>matches(text,rules,mode,sensitive,options);if(!rules.length)return ()=>false;const terms=rules.map(r=>sensitive?r.text:r.text.toLowerCase());return text=>{const value=sensitive?text:text.toLowerCase();for(const term of terms){const found=value.includes(term);if(mode==='all'&&!found)return false;if(mode!=='all'&&found)return true;}return mode==='all';};}module.exports.compileMatcher=compileMatcher;
