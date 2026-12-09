@@ -1,6 +1,6 @@
 {
   "name": "logcatch",
-  "version": "1.18.7",
+  "version": "1.18.8",
   "description": "Android & HarmonyOS NEXT live log workbench",
   "main": "src/main.cjs",
   "author": "LogCatch",
@@ -12,12 +12,15 @@
     "test:ui": "node test/ui.cjs",
     "prepare-release": "node scripts/prepare-release.cjs",
     "postpack": "node scripts/prepare-release.cjs",
-    "prestart": "node scripts/build-renderer.cjs"
+    "prestart": "node scripts/build-renderer.cjs",
+    "format": "prettier --write \"src/**/*.{js,cjs,css,html}\" \"scripts/**/*.cjs\"",
+    "format:check": "prettier --check \"src/**/*.{js,cjs,css,html}\" \"scripts/**/*.cjs\""
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "electron": "^45.5.0",
-    "electron-builder": "^26.0.12"
+    "electron-builder": "^26.0.12",
+    "prettier": "^3.10.2"
   },
   "build": {
     "appId": "dev.logcatch.desktop",
@@ -57,7 +60,12 @@
       "createStartMenuShortcut": true,
       "artifactName": "LogCatch-Setup-${version}.exe",
       "allowToChangeInstallationDirectory": true,
-      "include": "scripts/file-context.nsh"
+      "include": "scripts/file-context.nsh",
+      "installerLanguages": [
+        "en_US",
+        "zh_CN"
+      ],
+      "displayLanguageSelector": false
     },
     "beforePack": "./scripts/build-renderer.cjs"
   },

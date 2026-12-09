@@ -1,3 +1,4 @@
+// 中文说明：回归验证：验证 whole-word.test 对应功能的正常流程、状态同步及边界情况。
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {matches}=require('../src/core.cjs');
 test('whole-word filtering handles literals, regex and Unicode boundaries',()=>{

@@ -1,3 +1,4 @@
+// 中文说明：回归验证：正则编译缓存、级别和进程选项规范化，以及关键词高亮范围计算。
 const {test}=require('node:test'),assert=require('node:assert/strict'),{Worker}=require('node:worker_threads'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 test('annotation resolution remains available while query results rebuild',async()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'logcatch-note-query-')),worker=new Worker(path.resolve('src/store.cjs'),{workerData:{path:path.join(dir,'logs.sqlite')}}),pending=new Map();let id=0;

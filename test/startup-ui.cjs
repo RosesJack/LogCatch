@@ -1,3 +1,4 @@
+// 中文说明：回归验证：等待主题和布局初始化后显示最终界面，避免启动闪烁。
 const {_electron:electron}=require('@playwright/test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');

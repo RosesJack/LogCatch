@@ -1,0 +1,75 @@
+# 中文说明：仅手动触发 Windows 构建；可选择创建草稿，正式公开发布仍由维护者单独操作。
+name: Build Windows package
+on:
+  workflow_dispatch:
+    inputs:
+      create_draft:
+        description: '创建当前版本的 Release 草稿（不正式发布）'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: windows-package-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    env:
+      CREATE_DRAFT: ${{ inputs.create_draft }}
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm test
+      - name: Validate release notes and version tag
+        if: inputs.create_draft
+        shell: pwsh
+        run: |
+          $version = node -p "require('./package.json').version"
+          $tag = "v$version"
+          $tagCommit = git rev-parse "$tag^{commit}"
+          if ($LASTEXITCODE -ne 0 -or $tagCommit -ne (git rev-parse HEAD)) { throw '草稿必须从与 package.json 版本一致的标签构建' }
+          if (!(Test-Path "docs/release-notes/$tag.md")) { throw '请先准备对应版本的差异说明 docs/release-notes/v版本.md' }
+      - name: Build installer and compatibility runtime
+        run: npx electron-builder --win nsis portable --x64 --publish never
+      - name: Prepare checksums and update manifest
+        shell: pwsh
+        run: |
+          node scripts/prepare-release.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $version = node -p "require('./package.json').version"
+          "PACKAGE_DIR=releases/v$version" >> $env:GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LogCatch-Windows-${{ github.run_number }}
+          path: |
+            ${{ env.PACKAGE_DIR }}/LogCatch-*.exe
+            ${{ env.PACKAGE_DIR }}/manifest.json
+            ${{ env.PACKAGE_DIR }}/SHA256SUMS.txt
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
+      - name: Create release draft
+        if: inputs.create_draft
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = node -p "require('./package.json').version"
+          $tag = "v$version"
+          gh release view $tag --json isDraft *> $null
+          if ($LASTEXITCODE -eq 0) { throw '该版本已存在 Release，请勿覆盖已发布资产' }
+          $assets = @(Get-ChildItem "releases/$tag" -File | Where-Object { $_.Extension -eq '.exe' -or $_.Name -in @('manifest.json','SHA256SUMS.txt') } | ForEach-Object FullName)
+          gh release create $tag @assets --draft --verify-tag --title "LogCatch $tag" --notes-file "docs/release-notes/$tag.md"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

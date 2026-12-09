@@ -1,3 +1,4 @@
+; 中文说明：NSIS 安装/卸载扩展：注册文件右键入口、快捷方式及版本图标。
 !macro customInstall
   File /oname=$INSTDIR\LogCatch-icon-${VERSION}.ico "${PROJECT_DIR}\src\assets\logcatch.ico"
   ${If} ${FileExists} "$newDesktopLink"

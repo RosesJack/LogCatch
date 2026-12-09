@@ -1,3 +1,4 @@
+// 中文说明：回归验证：主题参数规范化和明暗调色板生成，统一控件与日志配色。
 const {_electron:electron}=require('@playwright/test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');

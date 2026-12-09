@@ -1,3 +1,4 @@
+// 中文说明：回归验证：验证 toolbar-ui 对应功能的正常流程、状态同步及边界情况。
 const {_electron:electron}=require('@playwright/test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 (async()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'logcatch-toolbar-'));let app;try{app=await electron.launch({executablePath:process.env.LOGCATCH_EXECUTABLE,args:[...(process.env.LOGCATCH_EXECUTABLE?[]:['.']),`--user-data-dir=${dir}`]});const page=await app.firstWindow();await page.waitForSelector('#theme-toggle svg');
  for(const id of ['theme-toggle','fullscreen','device-toggle','open-files','open-directory','demo','adb','hdc','discover-tools','about-toggle','favorites-toggle']){assert.equal(await page.locator('#'+id).textContent(),'');assert.ok(await page.locator('#'+id).getAttribute('aria-label'));assert.equal(await page.locator('#'+id+' svg').count(),1);}

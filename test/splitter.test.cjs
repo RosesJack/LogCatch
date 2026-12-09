@@ -1,3 +1,4 @@
+// 中文说明：回归验证：分屏分隔条的鼠标和键盘拖动，校验并保存两块面板比例。
 const {test}=require('node:test');const assert=require('node:assert/strict');const {normalizeDisplay}=require('../src/display.cjs');
 test('legacy layouts default to equal panes; invalid or extreme ratios stay bounded',()=>{
  assert.deepEqual(normalizeDisplay({layout:'stacked',wrap:false}),{layout:'stacked',wrap:false,splitRatio:.5,stackedRatio:.5});
