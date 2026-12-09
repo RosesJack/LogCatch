@@ -1,0 +1,2 @@
+ff08a433203ed2be6d59bb70e7fcd4084eb575bd58dae73f19d18f9fc2c97b95  LogCatch-1.18.8-win-x64.exe
+5f8192727de5ede4049427ab3bf59d2e35796b6d9f4a557487cf56e0bfba87b7  LogCatch-Setup-1.18.8.exe
