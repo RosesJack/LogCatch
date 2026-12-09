@@ -16,7 +16,7 @@ Write-Host "Downloading Electron $version with bounded timeouts"
 $ProgressPreference = 'SilentlyContinue'
 Invoke-WebRequest "$base/$name" -OutFile $zip -TimeoutSec 180 -MaximumRetryCount 1
 Invoke-WebRequest "$base/SHASUMS256.txt" -OutFile $checksums -TimeoutSec 60 -MaximumRetryCount 1
-$line = Get-Content $checksums | Where-Object { ($_ -split '\s+')[-1] -eq $name } | Select-Object -First 1
+$line = Get-Content $checksums | Where-Object { ($_ -split '\s+')[-1].TrimStart('*') -eq $name } | Select-Object -First 1
 if (!$line) { throw 'Electron checksum entry missing' }
 $expected = ($line -split '\s+')[0]
 if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected.ToLowerInvariant()) { throw 'Electron checksum mismatch' }
@@ -24,3 +24,4 @@ New-Item -ItemType Directory -Force $runtimeDir | Out-Null
 Expand-Archive -LiteralPath $zip -DestinationPath $runtimeDir -Force
 [System.IO.File]::WriteAllText([System.IO.Path]::GetFullPath($pathFile), 'electron.exe', [System.Text.UTF8Encoding]::new($false))
 Write-Host 'Electron runtime is ready'
+
