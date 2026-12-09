@@ -30,6 +30,16 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: |
+            node_modules/electron/dist
+            node_modules/electron/path.txt
+          key: electron-windows-x64-${{ hashFiles('package-lock.json') }}
+      - name: Prepare Electron runtime
+        shell: pwsh
+        timeout-minutes: 6
+        run: ./scripts/setup-electron-ci.ps1
       - run: npm run format:check
       - run: npm test
       - name: Validate release notes and version tag

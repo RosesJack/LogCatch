@@ -21,14 +21,26 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: |
+            node_modules/electron/dist
+            node_modules/electron/path.txt
+          key: electron-windows-x64-${{ hashFiles('package-lock.json') }}
+      - name: Prepare Electron runtime
+        shell: pwsh
+        timeout-minutes: 6
+        run: ./scripts/setup-electron-ci.ps1
       - run: npm run format:check
       - run: npm test
       - run: node scripts/build-renderer.cjs
       - name: Windows UI regression
+        timeout-minutes: 4
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           foreach ($test in @('empty-search-ui','clear-equivalent-ui','protected-toolbar-ui','shortcuts-ui','selection-color-submenu-ui')) {
+            Write-Host "Running $test"
             node "test/$test.cjs"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
