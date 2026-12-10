@@ -32,4 +32,3 @@ try {
     Start-Sleep -Milliseconds 500
     if ($LASTEXITCODE -eq 0) { Remove-Item -LiteralPath $resolved -Recurse -Force } else { Write-Output $resolved }
 }
-
