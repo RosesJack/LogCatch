@@ -1,4 +1,4 @@
-// 中文说明：启动前同步应用主题变量，避免首屏使用错误背景。
+// 启动前同步应用主题变量，避免首屏使用错误背景。
 // Runs in the head, before CSS and before the first rendered frame.
 (() => {
   const data = window.logcatch.initialTheme,

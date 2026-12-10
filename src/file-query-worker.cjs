@@ -1,6 +1,7 @@
-// 中文说明：扫描工作线程：按固定条件匹配文件，以确认机制限制在途命中结果内存。
+// 扫描工作线程：按固定条件匹配文件，以确认机制限制在途命中结果内存。
 const { parentPort, workerData } = require('node:worker_threads'),
   { compileMatcher } = require('./core.cjs');
+require('./i18n.cjs').setLanguage(workerData.language);
 (async () => {
   const matcher = compileMatcher(
     workerData.options.rules,

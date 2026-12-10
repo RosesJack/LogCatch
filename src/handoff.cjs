@@ -1,4 +1,5 @@
-// 中文说明：旧版到新版程序的启动交接，校验确认文件后再安全清理旧程序。
+const L = require('./i18n.cjs').t;
+// 旧版到新版程序的启动交接，校验确认文件后再安全清理旧程序。
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -14,7 +15,7 @@ async function createTicket({ dataDir, oldFile, newFile, version, sha256, oldPid
     path.resolve(oldFile).toLowerCase() === path.resolve(newFile).toLowerCase() ||
     !oldFile.toLowerCase().endsWith('.exe')
   )
-    throw Error('升级交接路径无效');
+    throw Error(L('text0154'));
   const dir = ticketDir(dataDir);
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, crypto.randomUUID() + '.json');
@@ -33,7 +34,7 @@ async function createTicket({ dataDir, oldFile, newFile, version, sha256, oldPid
 async function loadTicket({ dataDir, file, currentFile, version }) {
   const dir = path.resolve(ticketDir(dataDir));
   if (path.dirname(path.resolve(file)) !== dir || !/^[-a-f0-9]+\.json$/.test(path.basename(file)))
-    throw Error('无效的升级交接文件');
+    throw Error(L('text0155'));
   const ticket = JSON.parse(fs.readFileSync(file, 'utf8'));
   if (
     Date.now() - ticket.created > 10 * 60 * 1000 ||
@@ -44,8 +45,8 @@ async function loadTicket({ dataDir, file, currentFile, version }) {
     path.resolve(ticket.oldFile).toLowerCase() === path.resolve(currentFile).toLowerCase() ||
     !ticket.oldFile.toLowerCase().endsWith('.exe')
   )
-    throw Error('升级交接校验失败');
-  if ((await hashFile(currentFile)) !== ticket.newHash) throw Error('新版文件完整性校验失败');
+    throw Error(L('text0156'));
+  if ((await hashFile(currentFile)) !== ticket.newHash) throw Error(L('text0157'));
   return ticket;
 }
 async function acknowledge(options) {
@@ -84,23 +85,22 @@ async function cleanOld(
         stat.size !== verifiedStat.size ||
         stat.mtimeMs !== verifiedStat.mtimeMs
       ) {
-        if ((await hashFile(ticket.oldFile)) !== ticket.oldHash)
-          throw Error('旧文件内容已改变，已保留');
+        if ((await hashFile(ticket.oldFile)) !== ticket.oldHash) throw Error(L('text0158'));
         verifiedStat = stat;
       }
       await fs.promises.unlink(ticket.oldFile);
-      return { cleanupStatus: 'removed', cleanupMessage: '新版已启动，旧安装包已删除。' };
+      return { cleanupStatus: 'removed', cleanupMessage: L('text0159') };
     } catch (error) {
       if (error.code === 'ENOENT')
-        return { cleanupStatus: 'removed', cleanupMessage: '旧包已不存在。' };
+        return { cleanupStatus: 'removed', cleanupMessage: L('text0160') };
       if (!['EPERM', 'EACCES', 'EBUSY'].includes(error.code))
-        return { cleanupStatus: 'kept', cleanupMessage: '新版已启动，旧包保留：' + error.message };
+        return { cleanupStatus: 'kept', cleanupMessage: L('text0161') + error.message };
       await sleep(1000);
     }
   }
   return {
     cleanupStatus: 'kept',
-    cleanupMessage: '新版已启动，但旧包仍被占用或无删除权限，请手动删除：' + ticket.oldFile,
+    cleanupMessage: L('text0162') + ticket.oldFile,
   };
 }
 async function waitReady(file, { timeout = 90000, sleep = wait } = {}) {
@@ -113,6 +113,6 @@ async function waitReady(file, { timeout = 90000, sleep = wait } = {}) {
     } catch {}
     await sleep(300);
   }
-  throw Error('新版未能完成启动，已保留当前窗口和旧包，请手动打开下载文件');
+  throw Error(L('text0163'));
 }
 module.exports = { createTicket, loadTicket, acknowledge, cleanOld, waitReady };

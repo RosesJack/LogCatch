@@ -1,4 +1,4 @@
-// 中文说明：回归验证：严格识别已知日志格式的级别，避免将任意正文误判为级别。
+// 回归验证：严格识别已知日志格式的级别，避免将任意正文误判为级别。
 const {test}=require('node:test');const assert=require('node:assert/strict');
 const {logLevel}=require('../src/log-level.js');const {matches}=require('../src/core.cjs');
 test('structured Android/HiLog and timestamped file headers identify severity',()=>{

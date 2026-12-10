@@ -1,4 +1,5 @@
-// 中文说明：按行 ID、当前页或页范围删除日志缓存的数据库操作。
+const L = require('./i18n.cjs').t;
+// 按行 ID、当前页或页范围删除日志缓存的数据库操作。
 function clearRange(db, table, msg) {
   const filtered = !!msg.filtered,
     where = filtered ? 'WHERE matched=1' : '';
@@ -9,10 +10,10 @@ function clearRange(db, table, msg) {
     const x = Number(msg.from),
       y = Number(msg.to);
     if (!Number.isSafeInteger(x) || !Number.isSafeInteger(y) || x < 1 || y < x)
-      throw Error('请输入有效的起止页码');
+      throw Error(L('text0090'));
     offset = (x - 1) * msg.size;
     limit = (y - x + 1) * msg.size;
-  } else if (!['window', 'current'].includes(msg.scope)) throw Error('无效清理范围');
+  } else if (!['window', 'current'].includes(msg.scope)) throw Error(L('text0091'));
   db.exec('BEGIN');
   try {
     db.exec(
@@ -20,7 +21,7 @@ function clearRange(db, table, msg) {
     );
     if (msg.scope === 'current') {
       const insert = db.prepare('INSERT OR IGNORE INTO clear_ids VALUES(?)');
-      if (!Array.isArray(msg.ids) || msg.ids.length > 20000) throw Error('当前页数据无效');
+      if (!Array.isArray(msg.ids) || msg.ids.length > 20000) throw Error(L('text0092'));
       for (const id of msg.ids) if (Number.isSafeInteger(id)) insert.run(id);
     } else
       db.prepare(

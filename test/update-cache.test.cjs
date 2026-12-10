@@ -1,4 +1,4 @@
-// 中文说明：回归验证：安装更新包缓存、校验及新版启动后的安全清理。
+// 回归验证：安装更新包缓存、校验及新版启动后的安全清理。
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const cache=require('../src/update-cache.cjs'),{hashFile}=require('../src/updater.cjs');
 test('installer cache cleanup requires a successful newer launch and unchanged installer',async()=>{

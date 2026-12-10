@@ -1,4 +1,4 @@
-// 中文说明：图标和控件标签同步，维护设备连接指示和布局选择的图形外观。
+// 图标和控件标签同步，维护设备连接指示和布局选择的图形外观。
 (() => {
   const svg = (path) =>
     '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -14,15 +14,19 @@
     'match-next': '<path d="M12 3v18M5 14l7 7 7-7"/>',
     'all-find-toggle': search,
     'hit-find-toggle': search,
+    'all-find-search': search,
+    'hit-find-search': search,
   };
   const labels = {
-    apply: '搜索',
-    add: '追加关键词',
-    'reset-rules': '清除条件',
-    'match-prev': '上一命中',
-    'match-next': '下一命中',
-    'all-find-toggle': '全部日志页内查找',
-    'hit-find-toggle': '命中结果页内查找',
+    apply: L('text0102'),
+    add: L('text0103'),
+    'reset-rules': L('text0104'),
+    'match-prev': L('text0105'),
+    'match-next': L('text0106'),
+    'all-find-toggle': L('text0107'),
+    'hit-find-toggle': L('text0108'),
+    'all-find-search': L('text0102'),
+    'hit-find-search': L('text0102'),
   };
   for (const [id, path] of Object.entries(paths)) {
     const button = $(id);
@@ -32,14 +36,18 @@
     button.innerHTML = svg(path);
   }
   for (const [id, label, path] of [
-    ['sensitive', '区分大小写', '<path d="m3 19 5-14 5 14M5 14h6M16 12c6-3 6 8 0 7-4-2 5-7 5-2"/>'],
+    [
+      'sensitive',
+      L('text0109'),
+      '<path d="m3 19 5-14 5 14M5 14h6M16 12c6-3 6 8 0 7-4-2 5-7 5-2"/>',
+    ],
     [
       'query-regex',
-      '正则表达式',
+      L('text0110'),
       '<path d="M15 3v12M9 6l12 6M21 6l-12 6"/><circle cx="5" cy="20" r="1"/>',
     ],
-    ['reading-wrap', '全部日志自动换行', wrap],
-    ['reading-wrap-hit', '命中结果自动换行', wrap],
+    ['reading-wrap', L('text0111'), wrap],
+    ['reading-wrap-hit', L('text0094'), wrap],
   ]) {
     const input = $(id),
       labelNode = input.closest('label');
@@ -55,8 +63,8 @@
     const bar = $(name + '-find'),
       scope = $(name + '-find-scope');
     for (const [suffix, source, title] of [
-      ['case', 'sensitive', '区分大小写'],
-      ['regex', 'query-regex', '正则表达式'],
+      ['case', 'sensitive', L('text0109')],
+      ['regex', 'query-regex', L('text0110')],
     ]) {
       const input = $(name + '-find-' + suffix),
         label = input.closest('label'),
@@ -70,11 +78,11 @@
     }
     const word = document.createElement('label');
     word.className = 'icon-check';
-    word.title = '全词匹配';
+    word.title = L('text0112');
     const input = document.createElement('input');
     input.type = 'checkbox';
     input.id = name + '-find-word';
-    input.setAttribute('aria-label', '全词匹配');
+    input.setAttribute('aria-label', L('text0112'));
     const icon = document.createElement('span');
     icon.innerHTML = svg('<path d="M3 15v5h18v-5M7 13l3-8 3 8M8 11h4M16 5v8h2a2 2 0 0 0 0-4h-2"/>');
     word.append(input, icon);
@@ -90,10 +98,10 @@
     scope.style.display = 'none';
     const line = document.createElement('label');
     line.className = 'icon-check';
-    line.title = '整行匹配';
+    line.title = L('text0113');
     const exact = document.createElement('input');
     exact.type = 'checkbox';
-    exact.setAttribute('aria-label', '整行匹配');
+    exact.setAttribute('aria-label', L('text0113'));
     const lineIcon = document.createElement('span');
     lineIcon.innerHTML = svg('<path d="M4 5v14M20 5v14M7 12h10"/>');
     line.append(exact, lineIcon);
@@ -111,8 +119,8 @@
   for (const node of [...topLabel.childNodes]) if (node !== topWord) node.remove();
   topLabel.append($('all-find-word').closest('label').querySelector('span').cloneNode(true));
   topLabel.classList.add('icon-check');
-  topLabel.title = '全词匹配';
-  topWord.setAttribute('aria-label', '全词匹配');
+  topLabel.title = L('text0112');
+  topWord.setAttribute('aria-label', L('text0112'));
   const proxies = [];
   for (const id of ['devices', 'reading-layout']) {
     const select = $(id),
@@ -142,7 +150,7 @@
             document.body.classList.contains('show-device'),
         ),
       );
-      button.title = online ? '设备已连接：' + selected.label : '设备连接：未连接';
+      button.title = online ? L('text0114') + selected.label : L('text0115');
       button.setAttribute('aria-label', button.title);
     }
     const name = $('devices').selectedOptions[0]?.textContent || '';
@@ -159,16 +167,16 @@
               : '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18"/>';
       face.innerHTML = svg(path);
       holder.title =
-        (id === 'devices' ? '选择设备' : '分屏布局') +
+        (id === 'devices' ? L('text0116') : L('text0117')) +
         '：' +
         (select.selectedOptions[0]?.textContent || '');
-      select.setAttribute('aria-label', id === 'devices' ? '选择设备' : '日志阅读布局');
+      select.setAttribute('aria-label', id === 'devices' ? L('text0116') : L('text0118'));
     }
     window.updateDeviceConnection();
     const hidden = document.body.classList.contains('reading-focus'),
       focus = $('reading-focus');
-    focus.title = hidden ? '展开工具区（Ctrl+Shift+H）' : '收起工具区（Ctrl+Shift+H）';
-    focus.setAttribute('aria-label', hidden ? '展开工具区' : '收起工具区');
+    focus.title = hidden ? L('text0119') : L('text0120');
+    focus.setAttribute('aria-label', hidden ? L('text0121') : L('text0122'));
     focus.innerHTML = svg(
       hidden ? '<path d="m6 12 6-6 6 6M6 18l6-6 6 6"/>' : '<path d="m6 6 6 6 6-6M6 12l6 6 6-6"/>',
     );

@@ -1,4 +1,4 @@
-// 中文说明：回归验证：单线程流式分批查询；每代固定匹配器，批次之间让出执行权以便取消。
+// 回归验证：单线程流式分批查询；每代固定匹配器，批次之间让出执行权以便取消。
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {lines}=require('../src/file-query.cjs'),{FileIndex}=require('../src/files.cjs');
 test('stream search decodes exactly the same bounded rows as indexed reads',async()=>{

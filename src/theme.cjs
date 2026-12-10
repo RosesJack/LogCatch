@@ -1,4 +1,4 @@
-// 中文说明：主题参数规范化和明暗调色板生成，统一控件与日志配色。
+// 主题参数规范化和明暗调色板生成，统一控件与日志配色。
 const severityLevels = ['V', 'D', 'I', 'W', 'E', 'F'];
 function normalizeLevelColors(value) {
   const result = {};
@@ -16,7 +16,12 @@ function normalizeTheme(data = {}) {
     size: Number.isInteger(size) && size >= 10 && size <= 28 ? size : 12,
     font: fonts.includes(data.font) ? data.font : 'Consolas',
     preset: ['dark', 'light', 'midnight'].includes(data.preset) ? data.preset : 'dark',
-    background: /^#[0-9a-f]{6}$/i.test(data.background) ? data.background : '#0e151f',
+    background:
+      data.preset === 'light' && (!data.background || data.background.toLowerCase() === '#f6f8fb')
+        ? '#ffffff'
+        : /^#[0-9a-f]{6}$/i.test(data.background)
+          ? data.background
+          : '#0e151f',
     levelColors: normalizeLevelColors(data.levelColors),
   };
 }

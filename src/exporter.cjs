@@ -1,4 +1,5 @@
-// 中文说明：从一致数据库快照导出日志，按需读取源文件并报告进度。
+const L = require('./i18n.cjs').t;
+// 从一致数据库快照导出日志，按需读取源文件并报告进度。
 const fs = require('node:fs');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
@@ -15,7 +16,7 @@ async function exportLogs({
       (file) => path.resolve(file).toLowerCase() === path.resolve(destination).toLowerCase(),
     )
   )
-    throw Error('不能覆盖正在查看的源日志文件');
+    throw Error(L('text0125'));
   const db = new DatabaseSync(dbPath, { readOnly: true });
   const temp = destination + '.' + randomUUID() + '.partial';
   let output;
@@ -60,7 +61,7 @@ async function exportLogs({
           for (let offset = 0; offset < length;) {
             const chunk = Buffer.alloc(Math.min(65536, length - offset)),
               n = fs.readSync(fd, chunk, 0, chunk.length, row.offset + offset);
-            if (!n) throw Error('源文件已改变，请重新打开后导出');
+            if (!n) throw Error(L('text0126'));
             await output.writeFile(chunk.subarray(0, n));
             offset += n;
           }

@@ -1,4 +1,4 @@
-<!-- 中文说明：应用页面结构及启动资源，实际交互由分模块脚本初始化。 -->
+<!-- 应用页面结构及启动资源，实际交互由分模块脚本初始化。 -->
 <!doctype html>
 <html lang="zh-CN" data-starting>
   <head>
@@ -21,7 +21,7 @@
         ><span class="badge">DESKTOP</span>
       </div>
       <div class="header-right">
-        <span class="dot"></span> 本地设备日志工作台 <span class="version">v1.18.8</span>
+        <span class="dot"></span> 本地设备日志工作台 <span class="version">v1.18.10</span>
       </div>
     </header>
     <aside>
@@ -32,10 +32,10 @@
       ><button id="hdc" class="tool">⌘ <span>HDC 路径</span><small>↗</small></button>
       <div class="side-bottom">
         <div class="small-title">存储策略</div>
-        <p>磁盘缓存 · 自动轮转</p>
-        <span>最多 25 万行 / 256 MiB<br />每页 200 行 · 增量读取</span>
+        <p>磁盘缓存 · 可配置采集上限</p>
+        <span>默认最长 2 小时 / 每项目 10 GiB<br />每页 200 行 · 增量读取</span>
         <div class="storage-track"><i id="storage-fill"></i></div>
-        <small id="storage-text">0 MiB / 256 MiB</small>
+        <small id="storage-text">0 MiB / 10 GiB</small>
       </div>
     </aside>
     <main>
@@ -65,10 +65,11 @@
           ><input id="keyword" maxlength="200" placeholder="输入关键词，Enter搜索" />
           <div class="control-group query-actions" role="group" aria-label="关键词操作">
             <span class="control-group-caption">查询</span
-            ><input type="color" id="color" value="#fbbf24" title="关键词颜色" /><button
+            ><input type="color" id="color" value="#ff0000" title="关键词颜色" /><button
               id="apply"
               class="primary"
             >
+
               搜索</button
             ><button id="add" title="保留现有关键词并添加新条件">＋ 追加</button>
           </div>
@@ -100,8 +101,8 @@
         <div class="workspace-actions">
           <button id="fullscreen">⛶ 全屏日志</button>
           <div class="control-group data-actions" role="group" aria-label="日志数据操作">
-            <span class="control-group-caption">数据</span><button id="pause">Ⅱ 暂停显示</button
-            ><button id="clear">清空缓存</button>
+            <span class="control-group-caption">数据</span
+            ><button id="pause">Ⅱ 暂停显示</button><button id="clear">清空缓存</button>
           </div>
         </div>
       </div>
@@ -159,7 +160,9 @@
           id="favorite-save"
           class="primary"
         >
+
           收藏当前
+
         </button>
       </div>
       <textarea
@@ -169,7 +172,7 @@
         placeholder="描述（可选）：用途、场景、排查步骤…"
         aria-label="收藏描述"
       ></textarea
-      ><small>保存输入框中的关键词；输入框为空时保存整组条件及颜色。</small
+      ><small>保存整组条件及颜色，也会包含输入框中尚未追加的关键词。</small
       ><input id="favorite-search" placeholder="查找名称、关键词或描述…" aria-label="查找收藏" />
       <div id="favorite-list"></div>
       <div id="favorite-status" role="status"></div>

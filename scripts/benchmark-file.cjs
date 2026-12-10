@@ -1,4 +1,4 @@
-// 中文说明：对指定文件列表测量首次索引、查询耗时及进程峰值内存。
+// 对指定文件列表测量首次索引、查询耗时及进程峰值内存。
 const fs = require('fs'),
   os = require('os'),
   path = require('path'),

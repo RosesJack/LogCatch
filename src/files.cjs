@@ -1,4 +1,5 @@
-// 中文说明：本地文件的磁盘偏移索引、分块读取、分页查询及缓存复用调度。
+const L = require('./i18n.cjs').t;
+// 本地文件的磁盘偏移索引、分块读取、分页查询及缓存复用调度。
 // File index stores byte offsets, not source text. Completed caches are validated before reuse.
 const fs = require('node:fs');
 const { DatabaseSync } = require('node:sqlite');
@@ -24,6 +25,12 @@ class FileIndex {
     const file = this.files[row.file];
     let fd = this.handles.get(file);
     if (fd === undefined) {
+      // 多文件读取限制打开的句柄数量，避免数百文件导致资源耗尽。
+      if (this.handles.size >= 16) {
+        const oldest = this.handles.keys().next().value;
+        fs.closeSync(this.handles.get(oldest));
+        this.handles.delete(oldest);
+      }
       fd = fs.openSync(file, 'r');
       this.handles.set(file, fd);
     }
@@ -53,8 +60,7 @@ class FileIndex {
         .toString('utf8')
         .replace(/^\uFEFF/, '')
         .replace(/\r$/, '');
-      if (text.length > MAX_LINE || row.length > n)
-        text = text.slice(0, MAX_LINE) + ' …[单行已截断]';
+      if (text.length > MAX_LINE || row.length > n) text = text.slice(0, MAX_LINE) + L('text0124');
       return text;
     } finally {
     }
@@ -71,15 +77,17 @@ class FileIndex {
     this.bytes = 0;
     this.progress = 0;
     this.error = '';
+    this.complete = false;
     this.indexing = true;
     this.scanning = true;
     this.pendingQuery = false;
     this.resume = null;
-    this.cacheReuse = '重建索引';
+    this.cacheReuse = L('text0148');
     const generation = this.generation;
     this.openCached(paths, generation).catch((e) => {
       if (generation === this.generation) {
         this.error = e.message;
+        this.scanning = false;
         this.indexing = false;
         this.onStateChange?.();
       }
@@ -148,7 +156,7 @@ class FileIndex {
     for (let file = this.resume?.file || 0; file < this.files.length; file++) {
       const stat = await fs.promises.stat(this.files[file]);
       if (generation !== this.generation) return;
-      if (!stat.isFile()) throw Error('请选择普通日志文件');
+      if (!stat.isFile()) throw Error(L('text0149'));
       let stamp = null,
         firstLine = true;
       const time = (text) => {
@@ -204,6 +212,7 @@ class FileIndex {
       }
     }
     if (generation === this.generation) {
+      this.complete = true;
       this.indexing = false;
       this.scanning = false;
       if (!this.pendingQuery) {
@@ -224,6 +233,11 @@ class FileIndex {
       this.matcher = compileMatcher(options.rules, options.mode, options.sensitive, options);
       this.revision = revision;
       this.pendingQuery = true;
+      return;
+    }
+    // 中断导入后，完整查询需要先继续建立完整索引，不能把部分索引当作完整缓存。
+    if (!this.complete && (options.rules.length || options.level || options.pid)) {
+      this.start([...this.files], options, revision);
       return;
     }
     this.cancel();
@@ -258,6 +272,7 @@ class FileIndex {
     run().catch((e) => {
       if (generation === this.generation) {
         this.error = e.message;
+        this.scanning = false;
         this.indexing = false;
       }
     });

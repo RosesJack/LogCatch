@@ -1,4 +1,4 @@
-// 中文说明：统一动画开关、弹层开关与交互反馈，兼容减少动态效果偏好。
+// 统一动画开关、弹层开关与交互反馈，兼容减少动态效果偏好。
 /* Short, bounded operation feedback. Never schedules animations for streaming log rows. */
 (() => {
   const active = new Map(),

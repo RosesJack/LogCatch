@@ -1,4 +1,4 @@
-// 中文说明：全部标注侧栏：紧凑列表、搜索、编辑删除及可取消定位反馈。
+// 全部标注侧栏：紧凑列表、搜索、编辑删除及可取消定位反馈。
 (() => {
   const panels = document.querySelector('.panels'),
     grid = document.createElement('div');
@@ -7,8 +7,7 @@
   grid.append(panels);
   const sidebar = document.createElement('aside');
   sidebar.id = 'annotation-sidebar';
-  sidebar.innerHTML =
-    '<div class="note-sidebar-head"><strong>全部标注 <span id="note-total">0</span></strong><span id="note-jump-status" role="status"></span></div><input id="note-sidebar-search" placeholder="搜索标注…" aria-label="搜索所有标注"><div id="note-sidebar-list" tabindex="0"></div>';
+  sidebar.innerHTML = L('text0044');
   grid.append(sidebar);
   const list = $('note-sidebar-list'),
     heights = new Map(),
@@ -33,7 +32,7 @@
   function setHidden(value) {
     sidebar.hidden = value;
     for (const button of buttons) {
-      const label = value ? '展开标注' : '关闭标注';
+      const label = value ? L('text0045') : L('text0046');
       button.title = label;
       button.setAttribute('aria-label', label);
       button.innerHTML =
@@ -67,7 +66,7 @@
     locationToReveal = null;
     heights.delete(key);
     schedule();
-    $('note-jump-status').textContent = '正在定位…';
+    $('note-jump-status').textContent = L('text0047');
     try {
       let result = await api['annotation-jump']({ key });
       if (token !== jumpToken) return;
@@ -90,10 +89,10 @@
         result = await api['annotation-jump']({ key });
       }
       if (token !== jumpToken) return;
-      if (!result.row) throw Error('未找到标注原始行');
+      if (!result.row) throw Error(L('text0048'));
       const located = await locateLine({ line: result.row.id });
       if (token !== jumpToken || !located) return;
-      notice('已定位标注对应的原始日志行 ' + result.row.id);
+      notice(L('text0049') + result.row.id);
       active = key;
     } catch (error) {
       if (token === jumpToken) notice(error.message);
@@ -158,8 +157,8 @@
       card.style.top = offsets[i] + 'px';
       const source = document.createElement('small');
       source.textContent = context
-        ? (context.file?.split(/[\\/]/).at(-1) || '实时日志') + ' · 行 ' + context.id
-        : '点击定位原始日志行';
+        ? (context.file?.split(/[\\/]/).at(-1) || L('text0050')) + L('text0051') + context.id
+        : L('text0052');
       const actions = document.createElement('div');
       actions.className = 'note-card-actions';
       if (editing === key) {
@@ -171,11 +170,11 @@
         };
         input.maxLength = 2000;
         input.rows = 2;
-        input.setAttribute('aria-label', '编辑列表标注');
+        input.setAttribute('aria-label', L('text0053'));
         card.append(input);
         actions.append(
-          button('保存', () => mutate(key, input.value)),
-          button('取消', () => {
+          button(L('text0054'), () => mutate(key, input.value)),
+          button(L('text0055'), () => {
             editing = null;
             heights.delete(key);
             render();
@@ -187,14 +186,14 @@
         label.title = text;
         card.append(label);
         actions.append(
-          button('编辑', () => {
+          button(L('text0056'), () => {
             editing = key;
             draft = text;
             heights.delete(key);
             render();
             list.querySelector('textarea')?.focus();
           }),
-          button('删除', () => mutate(key, '')),
+          button(L('text0057'), () => mutate(key, '')),
         );
       }
       const footer = document.createElement('div');

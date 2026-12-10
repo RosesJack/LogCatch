@@ -1,4 +1,4 @@
-// 中文说明：根据可用内存及平均行大小估算分页行数的上下限。
+// 根据可用内存及平均行大小估算分页行数的上下限。
 const os = require('node:os');
 function pageLimits(avgBytes = 512) {
   const free = os.freemem(),

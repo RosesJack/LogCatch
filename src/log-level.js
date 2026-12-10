@@ -1,4 +1,4 @@
-// 中文说明：严格识别已知日志格式的级别，避免将任意正文误判为级别。
+// 严格识别已知日志格式的级别，避免将任意正文误判为级别。
 /* Shared by the renderer and level filters. Only inspect bounded log headers. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();

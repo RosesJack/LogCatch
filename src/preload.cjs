@@ -1,4 +1,4 @@
-// 中文说明：安全预加载桥：向隔离渲染层暴露允许的 IPC 接口和只读事件订阅。
+// 安全预加载桥：向隔离渲染层暴露允许的 IPC 接口和只读事件订阅。
 const { contextBridge, ipcRenderer } = require('electron');
 const api = { initialTheme: ipcRenderer.sendSync('theme-bootstrap') };
 for (const name of [
@@ -19,6 +19,10 @@ for (const name of [
   'annotations',
   'theme',
   'find-page',
+  'find-global',
+  'find-cancel',
+  'capture-limits',
+  'preferences',
   'update-cancel',
   'update-info',
   'update-check',

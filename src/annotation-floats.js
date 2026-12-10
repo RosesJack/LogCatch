@@ -1,4 +1,4 @@
-// 中文说明：绘制浮动标注气泡、锚点和连线，处理滚动隐藏及手动拖动。
+// 绘制浮动标注气泡、锚点和连线，处理滚动隐藏及手动拖动。
 (() => {
   let styles = {};
   const redraw = [];
@@ -129,7 +129,7 @@
         bubble.dataset.noteKey = dot.dataset.key;
         bubble.textContent = dot.dataset.note;
         bubble.title = dot.dataset.note;
-        bubble.setAttribute('aria-label', '编辑标注：' + dot.dataset.note);
+        bubble.setAttribute('aria-label', L('text0021') + dot.dataset.note);
         bubble.onclick = () => {
           const value = views[name].data?.rows.find((item) => item.noteKey === dot.dataset.key);
           if (value) window.editAnnotation(value);
@@ -200,9 +200,9 @@
         dot.style.minWidth = dot.style.maxWidth = (appearance.dotSize ?? 10) + 'px';
         dot.style.borderWidth = (appearance.dotWidth ?? 2) + 'px';
         dot.style.borderStyle = appearance.dotDash || 'solid';
-        dot.style.backgroundColor = appearance.dotColor || 'var(--ui-accent)';
+        dot.style.backgroundColor = appearance.dotColor || '#ff0000';
         dot.style.borderColor = appearance.dotBorderColor || 'var(--log-background)';
-        line.style.stroke = appearance.lineColor || 'var(--ui-accent)';
+        line.style.stroke = appearance.lineColor || '#ff0000';
         line.style.strokeWidth = appearance.lineWidth ?? 1.5;
         line.style.strokeDasharray =
           appearance.lineDash === 'dashed'
@@ -217,11 +217,11 @@
           event.preventDefault();
           menu.replaceChildren();
           for (const [label, mode] of [
-            ['直线', 'straight'],
-            ['折线（自动绕行）', 'elbow'],
-            ['恢复自动位置', 'reset'],
-            ['重置外观', 'appearance'],
-            ['编辑文字', 'edit'],
+            [L('text0022'), 'straight'],
+            [L('text0023'), 'elbow'],
+            [L('text0024'), 'reset'],
+            [L('text0025'), 'appearance'],
+            [L('text0026'), 'edit'],
           ]) {
             const button = document.createElement('button');
             button.textContent = label;
@@ -272,12 +272,12 @@
             schedule();
           };
           for (const [label, field, node, property] of [
-            ['气泡填充', 'bubbleColor', bubble, 'backgroundColor'],
-            ['气泡边框', 'bubbleBorderColor', bubble, 'borderColor'],
-            ['文字颜色', 'textColor', bubble, 'color'],
-            ['连线颜色', 'lineColor', line, 'stroke'],
-            ['点填充', 'dotColor', dot, 'backgroundColor'],
-            ['点边框', 'dotBorderColor', dot, 'borderColor'],
+            [L('text0027'), 'bubbleColor', bubble, 'backgroundColor'],
+            [L('text0028'), 'bubbleBorderColor', bubble, 'borderColor'],
+            [L('text0029'), 'textColor', bubble, 'color'],
+            [L('text0030'), 'lineColor', line, 'stroke'],
+            [L('text0031'), 'dotColor', dot, 'backgroundColor'],
+            [L('text0032'), 'dotBorderColor', dot, 'borderColor'],
           ]) {
             const wrap = document.createElement('label');
             wrap.textContent = label;
@@ -290,10 +290,10 @@
             controls.append(wrap);
           }
           for (const [label, field, min, max, def] of [
-            ['气泡边框粗细', 'bubbleWidth', 1, 8, 1],
-            ['连线粗细', 'lineWidth', 1, 8, 1.5],
-            ['点大小', 'dotSize', 6, 24, 10],
-            ['点边框粗细', 'dotWidth', 0, 6, 2],
+            [L('text0033'), 'bubbleWidth', 1, 8, 1],
+            [L('text0034'), 'lineWidth', 1, 8, 1.5],
+            [L('text0035'), 'dotSize', 6, 24, 10],
+            [L('text0036'), 'dotWidth', 0, 6, 2],
           ]) {
             const wrap = document.createElement('label');
             wrap.textContent = label;
@@ -316,18 +316,18 @@
             controls.append(wrap);
           }
           for (const [label, field] of [
-            ['气泡边框线型', 'bubbleDash'],
-            ['连线线型', 'lineDash'],
-            ['点边框线型', 'dotDash'],
+            [L('text0037'), 'bubbleDash'],
+            [L('text0038'), 'lineDash'],
+            [L('text0039'), 'dotDash'],
           ]) {
             const wrap = document.createElement('label');
             wrap.textContent = label;
             const select = document.createElement('select');
             select.setAttribute('aria-label', label);
             for (const [value, text] of [
-              ['solid', '实线'],
-              ['dashed', '虚线'],
-              ['dotted', '点线'],
+              ['solid', L('text0040')],
+              ['dashed', L('text0041')],
+              ['dotted', L('text0042')],
             ])
               select.add(new Option(text, value));
             select.value = styles[key]?.[field] || 'solid';
@@ -355,7 +355,7 @@
           hideMenu();
           edit();
         };
-        bubble.title = dot.dataset.note + '\n拖动调整位置；单击切换连线或编辑';
+        bubble.title = dot.dataset.note + L('text0043');
         let start = null,
           pending = null;
         const renderDrag = () => {

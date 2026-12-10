@@ -1,7 +1,7 @@
-// 中文说明：图标工具入口、设备区布局增强和主题一致的清理确认框。
+// 图标工具入口、设备区布局增强和主题一致的清理确认框。
 (() => {
   const device = [...headerActions.children].find(
-    (n) => n.tagName === 'BUTTON' && n.textContent === '设备连接',
+    (n) => n.tagName === 'BUTTON' && n.textContent === L('text0293'),
   );
   if (device) device.id = 'device-toggle';
   const icons = {
@@ -18,17 +18,17 @@
     'favorites-toggle': '<path d="m12 2 3 6 7 1-5 5 1 8-6-4-6 4 1-8-5-5 7-1Z"/>',
   };
   const labels = {
-    'theme-toggle': '主题',
-    fullscreen: '全屏日志',
-    'device-toggle': '设备连接',
-    'open-files': '打开日志文件',
-    'open-directory': '打开日志目录',
-    demo: '体验演示',
-    adb: 'ADB 路径',
-    hdc: 'HDC 路径',
-    'discover-tools': '自动查找工具',
-    'about-toggle': '关于',
-    'favorites-toggle': '关键词收藏',
+    'theme-toggle': L('text0268'),
+    fullscreen: L('text0452'),
+    'device-toggle': L('text0293'),
+    'open-files': L('text0282'),
+    'open-directory': L('text0271'),
+    demo: L('text0453'),
+    adb: L('text0454'),
+    hdc: L('text0455'),
+    'discover-tools': L('text0394'),
+    'about-toggle': L('text0001'),
+    'favorites-toggle': L('text0456'),
   };
   window.updateHeaderIcons = () => {
     for (const [id, path] of Object.entries(icons)) {
@@ -36,7 +36,7 @@
       if (!button) continue;
       const label =
         id === 'fullscreen' && document.body.classList.contains('focus-mode')
-          ? '退出全屏（Esc）'
+          ? L('text0457')
           : labels[id];
       button.classList.add('header-icon');
       button.title = label;
@@ -89,8 +89,7 @@
   const overlay = document.createElement('div');
   overlay.className = 'cache-confirm-overlay';
   overlay.hidden = true;
-  overlay.innerHTML =
-    '<section class="cache-confirm" role="alertdialog" aria-modal="true" aria-labelledby="cache-confirm-title"><strong id="cache-confirm-title"></strong><p id="cache-confirm-detail"></p><div><button id="cache-confirm-cancel">取消</button><button id="cache-confirm-accept">确认清理</button></div></section>';
+  overlay.innerHTML = L('text0458');
   document.body.append(overlay);
   let resolve = null,
     previous = null;
@@ -105,9 +104,8 @@
   window.confirmCacheClear = (fileMode) => {
     if (resolve) return Promise.resolve(false);
     previous = document.activeElement;
-    $('cache-confirm-title').textContent = '清理当前项目缓存？';
-    $('cache-confirm-detail').textContent =
-      '将停止当前采集、加载和查询，清除当前项目的日志缓存、文件索引及标注，并从项目列表移除。原始日志文件、设置和收藏保留。此操作不可撤销。';
+    $('cache-confirm-title').textContent = L('text0459');
+    $('cache-confirm-detail').textContent = L('text0460');
     overlay.hidden = false;
     $('cache-confirm-cancel').focus();
     return new Promise((done) => {

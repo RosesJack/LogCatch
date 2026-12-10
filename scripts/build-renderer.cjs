@@ -1,9 +1,12 @@
-// 中文说明：按依赖顺序生成渲染脚本包；输出为生成文件，不直接手工编辑。
+// 按依赖顺序生成渲染脚本包；输出为生成文件，不直接手工编辑。
 const fs = require('node:fs');
 const path = require('node:path');
 function build() {
+  require('./build-shell.cjs')();
+  require('./build-locales.cjs')();
   const root = path.join(__dirname, '..', 'src');
   const files = [
+    'localization.js',
     'motion.js',
     'log-level.js',
     'renderer.js',
@@ -27,6 +30,7 @@ function build() {
     'responsive-toolbar.js',
     'usage-tips.js',
     'shortcuts.js',
+    'preferences.js',
     'startup.js',
   ];
   fs.writeFileSync(

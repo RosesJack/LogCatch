@@ -1,4 +1,4 @@
-// 中文说明：回归验证：验证源文件与完成状态，保存和恢复索引元数据，处理追加、替换和失效缓存。
+// 回归验证：验证源文件与完成状态，保存和恢复索引元数据，处理追加、替换和失效缓存。
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('fs'),os=require('os'),path=require('path'),{FileIndex}=require('../src/files.cjs');
 const options={rules:[{text:'error'}],mode:'any',sensitive:false};
 async function wait(i){while(i.indexing)await new Promise(r=>setTimeout(r,5));assert.equal(i.error,'');while(!i.db.prepare('SELECT value FROM cache_state').get())await new Promise(r=>setTimeout(r,5));}

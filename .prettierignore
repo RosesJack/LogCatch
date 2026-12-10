@@ -2,3 +2,7 @@ dist/
 releases/
 node_modules/
 src/app.bundle.js
+
+# Generated from index.template.html and language resources.
+src/index.html
+src/index.en.html

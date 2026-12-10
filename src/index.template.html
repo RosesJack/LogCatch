@@ -1,0 +1,179 @@
+<!-- 应用页面结构及启动资源，实际交互由分模块脚本初始化。 -->
+<!doctype html>
+<html lang="zh-CN" data-starting>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'"
+    />
+    <title>LogCatch</title>
+    <link rel="icon" href="assets/logcatch.svg" />
+    <script src="theme-bootstrap.js"></script>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <script src="theme-body.js"></script>
+    <header>
+      <div class="brand">
+        <img class="logo" src="assets/logcatch.svg" alt="LogCatch" /><strong>LogCatch</strong
+        ><span class="badge">DESKTOP</span>
+      </div>
+      <div class="header-right">
+        <span class="dot"></span>{{page0001}}<span class="version">v1.18.10</span>
+      </div>
+    </header>
+    <aside>
+      <div class="side-title">{{page0002}}</div>
+      <div class="nav selected">▤ <span>{{page0003}}</span><span class="nav-dot"></span></div>
+      <div class="side-title tools-title">{{page0004}}</div>
+      <button id="adb" class="tool">⌘ <span>{{page0005}}</span><small>↗</small></button
+      ><button id="hdc" class="tool">⌘ <span>{{page0006}}</span><small>↗</small></button>
+      <div class="side-bottom">
+        <div class="small-title">{{page0007}}</div>
+        <p>{{page0008}}</p>
+        <span>{{page0009}}<br />{{page0010}}</span>
+        <div class="storage-track"><i id="storage-fill"></i></div>
+        <small id="storage-text">0 MiB / 10 GiB</small>
+      </div>
+    </aside>
+    <main>
+      <section class="heading">
+        <div>
+          <div class="eyebrow">DEVICE LOG WORKBENCH</div>
+          <h1>{{page0011}}</h1>
+          <p>{{page0012}}</p>
+        </div>
+        <button id="open-files" class="secondary">{{page0013}}</button
+        ><button id="demo" class="secondary">{{page0014}}</button>
+      </section>
+      <section class="connection">
+        <span class="label">{{page0015}}</span
+        ><select id="devices">
+          <option value="">{{page0016}}</option></select
+        ><button id="refresh" title="{{page0017}}">{{page0018}}</button
+        ><button id="start" class="primary">{{page0019}}</button
+        ><button id="stop" disabled>{{page0020}}</button>
+        <div class="connection-status">
+          <span class="dot" id="live-dot"></span><span id="source">{{page0021}}</span>
+        </div>
+      </section>
+      <section class="filters">
+        <div class="search-line">
+          <span class="search-label">{{page0022}}</span
+          ><input id="keyword" maxlength="200" placeholder="{{page0023}}" />
+          <div class="control-group query-actions" role="group" aria-label="{{page0024}}">
+            <span class="control-group-caption">{{page0025}}</span
+            ><input type="color" id="color" value="#ff0000" title="{{page0026}}" /><button
+              id="apply"
+              class="primary"
+            >
+              {{page0027}}</button
+            ><button id="add" title="{{page0028}}">{{page0029}}</button>
+          </div>
+          <div class="control-group match-options" role="group" aria-label="{{page0030}}">
+            <span class="control-group-caption">{{page0031}}</span
+            ><select id="mode">
+              <option value="any">OR</option>
+              <option value="all">AND</option></select
+            ><label><input type="checkbox" id="sensitive" />{{page0032}}</label
+            ><label title="{{page0033}}"
+              ><input type="checkbox" id="query-regex" />{{page0034}}</label
+            ><label><input id="query-word" type="checkbox" />{{page0035}}</label
+            ><select id="query-level" aria-label="{{page0036}}">
+              <option value="">{{page0037}}</option>
+              <option value="V">V · Verbose+</option>
+              <option value="D">D · Debug+</option>
+              <option value="I">I · Info+</option>
+              <option value="W">W · Warn+</option>
+              <option value="E">E · Error+</option>
+              <option value="F">F · Fatal</option></select
+            ><button id="reset-rules">{{page0038}}</button>
+          </div>
+          <span id="filter-state"></span>
+        </div>
+        <div id="rules"></div>
+      </section>
+      <div class="workspace-tools">
+        <div class="section-title">{{page0039}}<span id="running-badge">IDLE</span></div>
+        <div class="workspace-actions">
+          <button id="fullscreen">{{page0040}}</button>
+          <div class="control-group data-actions" role="group" aria-label="{{page0041}}">
+            <span class="control-group-caption">{{page0042}}</span
+            ><button id="pause">{{page0043}}</button><button id="clear">{{page0044}}</button>
+          </div>
+        </div>
+      </div>
+      <section class="panels">
+        <article class="panel" id="all-panel">
+          <div class="panel-head">
+            <div>
+              <span class="panel-icon">≡</span><strong>{{page0045}}</strong
+              ><span class="counter" id="all-count">0</span>
+            </div>
+            <label><input type="checkbox" id="all-follow" checked />{{page0046}}</label>
+          </div>
+          <div class="column-head" hidden aria-hidden="true"></div>
+          <div class="log-body" id="all-body"></div>
+          <footer>
+            <button id="all-prev">←</button><span id="all-page">1 / 1</span
+            ><button id="all-next">→</button><button id="all-last">{{page0047}}</button
+            ><button id="all-export" class="export">{{page0048}}</button>
+          </footer>
+        </article>
+        <div class="bridge"><span>→</span><i></i><span class="bridge-label">MATCH</span></div>
+        <article class="panel filtered" id="hit-panel">
+          <div class="panel-head">
+            <div>
+              <span class="panel-icon">⌕</span><strong>{{page0049}}</strong
+              ><span class="counter" id="hit-count">0</span>
+            </div>
+            <label><input type="checkbox" id="hit-follow" checked />{{page0050}}</label>
+          </div>
+          <div class="column-head" hidden aria-hidden="true"></div>
+          <div class="log-body" id="hit-body"></div>
+          <footer>
+            <button id="hit-prev">←</button><span id="hit-page">1 / 1</span
+            ><button id="hit-next">→</button><button id="hit-last">{{page0051}}</button
+            ><button id="hit-export" class="export">{{page0052}}</button>
+          </footer>
+        </article>
+      </section>
+      <div id="notice" role="status">{{page0053}}</div>
+    </main>
+    <div class="statusbar">
+      <span><i class="dot"></i><span id="status">{{page0054}}</span></span
+      ><span id="metrics">{{page0055}}</span
+      ><span
+        >UTF-8 <span class="separator">│</span> SQLite / WAL <span class="separator">│</span>
+        <span id="page-size-status">{{page0056}}</span></span
+      >
+    </div>
+    <section id="favorites-panel" class="favorites-panel" aria-label="{{page0057}}" hidden>
+      <div class="favorites-head">
+        <strong>{{page0058}}</strong><button id="favorites-close" title="{{page0059}}">×</button>
+      </div>
+      <div class="favorite-save">
+        <input id="favorite-name" maxlength="80" placeholder="{{page0060}}" /><button
+          id="favorite-save"
+          class="primary"
+        >
+          {{page0061}}
+        </button>
+      </div>
+      <textarea
+        id="favorite-description"
+        maxlength="1000"
+        rows="1"
+        placeholder="{{page0062}}"
+        aria-label="{{page0063}}"
+      ></textarea
+      ><small>{{page0064}}</small
+      ><input id="favorite-search" placeholder="{{page0065}}" aria-label="{{page0066}}" />
+      <div id="favorite-list"></div>
+      <div id="favorite-status" role="status"></div>
+    </section>
+    <script src="app.bundle.js"></script>
+  </body>
+</html>

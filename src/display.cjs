@@ -1,4 +1,4 @@
-// 中文说明：阅读布局参数校验，规范化分屏方向、比例和自动换行设置。
+// 阅读布局参数校验，规范化分屏方向、比例和自动换行设置。
 function normalizeDisplay(data = {}) {
   const ratio = (value) =>
     typeof value === 'number' && Number.isFinite(value)

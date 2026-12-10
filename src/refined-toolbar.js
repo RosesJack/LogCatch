@@ -1,4 +1,4 @@
-// 中文说明：组合搜索与阅读工具栏的最终布局、更多菜单和操作代理。
+// 组合搜索与阅读工具栏的最终布局、更多菜单和操作代理。
 (() => {
   const icon = (paths) =>
     '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -51,7 +51,7 @@
   }
   const header = document.querySelector('header .header-actions');
   const more = dropdown(
-    '更多功能',
+    L('text0279'),
     '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
     ['theme-toggle', 'demo', 'adb', 'hdc', 'discover-tools', 'about-toggle'].map($),
   );
@@ -59,12 +59,12 @@
   header.append(more);
   $('open-directory').hidden = true;
   $('open-directory').disabled = true;
-  const open = dropdown('打开日志', '<path d="M3 6h7l2 3h9v12H3ZM16 4l3 3 3-3"/>', [
+  const open = dropdown(L('text0280'), '<path d="M3 6h7l2 3h9v12H3ZM16 4l3 3 3-3"/>', [
     $('open-files'),
   ]);
   open.id = 'toolbar-open';
-  open.title = '打开日志文件（可多选）';
-  open.setAttribute('aria-label', '打开日志文件');
+  open.title = L('text0281');
+  open.setAttribute('aria-label', L('text0282'));
   open.removeAttribute('aria-haspopup');
   open.removeAttribute('aria-expanded');
   open.innerHTML = icon('<path d="M3 6h7l2 3h9v12H3ZM3 6V3h7l2 3h7v3"/>');
@@ -77,17 +77,17 @@
     const copy =
       $(name + '-copy') ||
       [...$(name + '-panel').querySelectorAll('footer button')].find((b) =>
-        b.textContent.includes('复制'),
+        b.textContent.includes(L('text0283')),
       );
     if (copy) {
-      copy.title = '复制本页';
-      copy.setAttribute('aria-label', '复制本页');
+      copy.title = L('text0284');
+      copy.setAttribute('aria-label', L('text0284'));
       copy.innerHTML = icon(
         '<rect x="8" y="7" width="12" height="14" rx="2"/><path d="M15 7V3H4v14h4"/>',
       );
       copy.classList.add('compact-icon');
     }
-    const exp = dropdown('导出日志', '<path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/>', [
+    const exp = dropdown(L('text0285'), '<path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/>', [
       $(name + '-export'),
       $(name + '-export-all'),
     ]);
@@ -100,7 +100,7 @@
   const details = document.createElement('details');
   details.className = 'history-dropdown';
   const summary = document.createElement('summary');
-  summary.title = '历史定位与命中导航';
+  summary.title = L('text0286');
   summary.setAttribute('aria-label', summary.title);
   summary.innerHTML = icon('<path d="M3 4v5h5M3 9a9 9 0 1 1 2 9M12 7v5l3 2"/>');
   details.append(summary, history);
@@ -136,8 +136,8 @@
   const moreMenu = menus.find((m) => m.button === more).menu;
   const palette = document.createElement('label');
   palette.className = 'query-color';
-  palette.title = '关键词颜色';
-  $('color').setAttribute('aria-label', '关键词颜色');
+  palette.title = L('text0287');
+  $('color').setAttribute('aria-label', L('text0287'));
   palette.append($('color'));
   logic.prepend(palette);
   $('clear').hidden = false;
@@ -156,8 +156,8 @@
     setting.className = 'menu-setting';
     setting.append(size);
     menus.find((m) => m.button.id === name + '-export-menu').menu.append(setting);
-    $(name + '-last').textContent = '» 到最新';
-    $(name + '-last').title = '跳转到最新页';
+    $(name + '-last').textContent = L('text0288');
+    $(name + '-last').title = L('text0289');
   }
   const prior = window.updateDeviceIcons;
   window.updateDeviceIcons = (stats) => {
@@ -167,8 +167,8 @@
     $('start').hidden = running;
     $('stop').hidden = !running;
     for (const [id, text] of [
-      ['start', '开始'],
-      ['stop', '停止'],
+      ['start', L('text0290')],
+      ['stop', L('text0291')],
     ]) {
       const b = $(id);
       b.classList.add('capture-action');
@@ -204,7 +204,7 @@
     footer.classList.add('header-pagination');
     head.querySelector('div').append(footer);
     $(name + '-last').textContent = '»';
-    $(name + '-last').setAttribute('aria-label', '到最新页');
+    $(name + '-last').setAttribute('aria-label', L('text0292'));
   }
   document.querySelector('.top-controls').after($('rules'));
   $('rules').classList.add('rule-strip');

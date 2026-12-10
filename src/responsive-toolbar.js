@@ -1,4 +1,4 @@
-// 中文说明：按工具栏原顺序，将搜索按钮右侧的控件迁移到更多菜单；保留原节点和事件。
+// 按工具栏原顺序，将搜索按钮右侧的控件迁移到更多菜单；保留原节点和事件。
 (() => {
   const top = document.querySelector('.top-controls');
   const menu = document.querySelector('.compact-menu [data-target="about-toggle"]').parentElement;
@@ -21,7 +21,7 @@
     holder.className = 'responsive-menu-setting';
     holder.hidden = true;
     const label = document.createElement('span');
-    label.textContent = node.getAttribute('aria-label') || node.title || '分屏布局';
+    label.textContent = node.getAttribute('aria-label') || node.title || L('text0117');
     holder.append(label);
     menu.insertBefore(holder, anchor);
     return { node, home, holder };

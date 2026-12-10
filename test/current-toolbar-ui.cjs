@@ -1,4 +1,4 @@
-// 中文说明：回归验证：验证 current-toolbar-ui 对应功能的正常流程、状态同步及边界情况。
+// 回归验证：验证 current-toolbar-ui 对应功能的正常流程、状态同步及边界情况。
 const {_electron:electron}=require('@playwright/test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 (async()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'logcatch-current-ui-'));let app;try{
  app=await electron.launch({executablePath:process.env.LOGCATCH_EXECUTABLE,args:[...(process.env.LOGCATCH_EXECUTABLE?[]:['.']),'--user-data-dir='+dir]});const page=await app.firstWindow(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.waitForFunction(()=>performance.getEntriesByName('logcatch-ui-ready').length);

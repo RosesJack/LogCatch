@@ -1,4 +1,5 @@
-// 中文说明：页内查找的匹配迭代器，支持正则、大小写、全词和整行模式。
+const L = require('./i18n.cjs').t;
+// 页内查找的匹配迭代器，支持正则、大小写、全词和整行模式。
 const { pattern } = require('./query.cjs');
 function* occurrences(text, query, { regex = false, sensitive = false, scope = 'contains' } = {}) {
   if (!query) return;
@@ -40,12 +41,12 @@ async function findRows(rows, query, options) {
     !Array.isArray(rows) ||
     rows.length > 20000
   )
-    throw Error('页内查找参数无效');
+    throw Error(L('text0150'));
   if (options.regex) pattern(query, options.sensitive);
   const matches = [];
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
-    if (typeof row.text !== 'string' || row.text.length > 17000) throw Error('日志行无效');
+    if (typeof row.text !== 'string' || row.text.length > 17000) throw Error(L('text0151'));
     for (const range of occurrences(row.text, query, options)) {
       if (matches.length === 10000) return { matches, truncated: true };
       matches.push({ id: row.id, ...range });

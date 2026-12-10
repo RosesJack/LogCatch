@@ -1,4 +1,4 @@
-// 中文说明：汇总正式构建产物、SHA-256、版本清单和发布说明基础信息。
+// 汇总正式构建产物、SHA-256、版本清单和发布说明基础信息。
 const fs = require('node:fs'),
   path = require('node:path'),
   crypto = require('node:crypto'),

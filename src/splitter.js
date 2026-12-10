@@ -1,4 +1,4 @@
-// 中文说明：分屏分隔条的鼠标和键盘拖动，校验并保存两块面板比例。
+// 分屏分隔条的鼠标和键盘拖动，校验并保存两块面板比例。
 (() => {
   const panels = document.querySelector('.panels'),
     bar = document.querySelector('.bridge');
@@ -37,7 +37,7 @@
     bar.setAttribute('aria-valuenow', Math.round(ratio * 100));
     bar.setAttribute(
       'aria-valuetext',
-      '全部日志 ' + Math.round(ratio * 100) + '%，命中结果 ' + Math.round((1 - ratio) * 100) + '%',
+      L('text0440') + Math.round(ratio * 100) + L('text0441') + Math.round((1 - ratio) * 100) + '%',
     );
   }
   const schedule = () => {
@@ -56,7 +56,7 @@
   }
   function save() {
     const options = { ...displayOptions };
-    api.display(options).catch((error) => notice('分屏比例保存失败：' + error.message));
+    api.display(options).catch((error) => notice(L('text0442') + error.message));
   }
   function finish(cancel = false) {
     if (!drag) return;
@@ -76,9 +76,9 @@
   bar.id = 'log-splitter';
   bar.tabIndex = 0;
   bar.setAttribute('role', 'separator');
-  bar.setAttribute('aria-label', '调整日志分屏比例');
+  bar.setAttribute('aria-label', L('text0443'));
   bar.setAttribute('aria-controls', 'all-panel hit-panel');
-  bar.title = '拖动调整两窗比例；双击恢复均分；方向键微调，Home / End 调到边界';
+  bar.title = L('text0444');
   for (const child of bar.children) child.setAttribute('aria-hidden', 'true');
   window.updateSplitLayout = () => {
     if (drag && drag.layout !== displayOptions.layout) finish(true);

@@ -1,4 +1,4 @@
-// 中文说明：可搜索进程下拉层：名称/PID 过滤、滚动列表、焦点状态及选择同步。
+// 可搜索进程下拉层：名称/PID 过滤、滚动列表、焦点状态及选择同步。
 // Searchable, bounded popup; the hidden select owns the selected PID.
 (() => {
   $('query-logic-help')?.remove();
@@ -8,14 +8,14 @@
   wrapper.className = 'process-search';
   const input = document.createElement('input');
   input.id = 'process-search';
-  input.placeholder = '全部进程';
-  input.setAttribute('aria-label', '搜索包名或进程号');
+  input.placeholder = L('text0128');
+  input.setAttribute('aria-label', L('text0250'));
   input.setAttribute('role', 'combobox');
   input.setAttribute('aria-controls', 'process-options');
   const arrow = document.createElement('button');
   arrow.type = 'button';
   arrow.className = 'process-arrow';
-  arrow.setAttribute('aria-label', '展开或收起进程列表');
+  arrow.setAttribute('aria-label', L('text0251'));
   arrow.innerHTML =
     '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m4 6 4 4 4-4"/></svg>';
   const list = document.createElement('div');
@@ -42,7 +42,7 @@
     )) {
       const row = document.createElement('button');
       row.type = 'button';
-      row.textContent = source.value ? source.textContent : '全部进程';
+      row.textContent = source.value ? source.textContent : L('text0128');
       row.title = row.textContent;
       row.setAttribute('role', 'option');
       row.setAttribute('aria-selected', String(source.value === select.value));
@@ -58,7 +58,7 @@
     }
     if (!list.children.length) {
       const empty = document.createElement('span');
-      empty.textContent = '没有匹配进程';
+      empty.textContent = L('text0252');
       list.append(empty);
     }
   }
@@ -106,6 +106,7 @@
   }).observe(select, { childList: true });
   select.addEventListener('change', () => {
     input.value = select.value ? select.selectedOptions[0]?.textContent || '' : '';
+    wrapper.title = input.title = input.value || L('text0128');
   });
   document.addEventListener('pointerdown', (e) => {
     if (!wrapper.contains(e.target) && !list.contains(e.target)) close();
@@ -120,6 +121,11 @@
       input.value = '';
       close();
     }
+  });
+  wrapper.addEventListener('pointerenter', () => {
+    wrapper.title = input.title = select.value
+      ? select.selectedOptions[0]?.textContent || ''
+      : L('text0128');
   });
   document.querySelector('.top-controls').prepend($('device-toggle'));
   function fitSelects() {
@@ -137,7 +143,7 @@
       node.style.setProperty('min-width', '0', 'important');
     }
   }
-  // 中文说明：代码赋值不会触发 change，条件操作需显式同步下拉框宽度。
+  // 代码赋值不会触发 change，条件操作需显式同步下拉框宽度。
   window.fitQuerySelects = fitSelects;
   document.addEventListener('change', fitSelects);
   new MutationObserver(fitSelects).observe(document.documentElement, {

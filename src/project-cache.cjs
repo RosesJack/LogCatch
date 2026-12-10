@@ -1,4 +1,5 @@
-// 中文说明：各实例项目的元数据、磁盘占用、安全清理和上次关闭项目记录。
+const L = require('./i18n.cjs').t;
+// 各实例项目的元数据、磁盘占用、安全清理和上次关闭项目记录。
 const fs = require('node:fs'),
   path = require('node:path'),
   crypto = require('node:crypto');
@@ -21,12 +22,12 @@ class ProjectCache {
     this.projects = path.join(root, 'projects');
     fs.mkdirSync(this.projects, { recursive: true });
     if (reopenId) {
-      if (reopenId === 'legacy') throw Error('旧版本缓存没有可恢复的项目记录');
+      if (reopenId === 'legacy') throw Error(L('text0253'));
       this.id = reopenId;
       this.dir = this.directory(reopenId);
       this.meta = JSON.parse(fs.readFileSync(path.join(this.dir, 'project.json'), 'utf8'));
-      if (this.meta.cleared) throw Error('项目已清理');
-      if (this.alive(this.meta)) throw Error('项目已在其他窗口打开');
+      if (this.meta.cleared) throw Error(L('text0170'));
+      if (this.alive(this.meta)) throw Error(L('text0254'));
       this.meta.pid = process.pid;
       this.meta.cleared = false;
       this.save();
@@ -39,7 +40,7 @@ class ProjectCache {
       id: this.id,
       createdAt: new Date().toISOString(),
       files: [],
-      source: '实时日志',
+      source: L('text0050'),
       pid: process.pid,
     };
     this.save();
@@ -47,7 +48,7 @@ class ProjectCache {
   save() {
     fs.writeFileSync(path.join(this.dir, 'project.json'), JSON.stringify(this.meta, null, 2));
   }
-  update(files = [], source = '实时日志') {
+  update(files = [], source = L('text0050')) {
     this.meta.cleared = false;
     this.meta.files = files;
     this.meta.source = source;
@@ -64,9 +65,9 @@ class ProjectCache {
   }
   directory(id) {
     if (id === 'legacy') return this.root;
-    if (!/^[0-9a-f-]{36}$/.test(id)) throw Error('无效项目');
+    if (!/^[0-9a-f-]{36}$/.test(id)) throw Error(L('text0255'));
     const dir = path.join(this.projects, id);
-    if (fs.lstatSync(dir).isSymbolicLink()) throw Error('项目路径不可为链接');
+    if (fs.lstatSync(dir).isSymbolicLink()) throw Error(L('text0256'));
     return dir;
   }
   async erase(dir) {
@@ -74,7 +75,7 @@ class ProjectCache {
       const file = path.join(dir, name);
       try {
         const stat = await fs.promises.lstat(file);
-        if (stat.isSymbolicLink() || !stat.isFile()) throw Error('缓存路径异常');
+        if (stat.isSymbolicLink() || !stat.isFile()) throw Error(L('text0257'));
         await fs.promises.unlink(file);
       } catch (error) {
         if (error.code !== 'ENOENT') throw error;
@@ -98,7 +99,7 @@ class ProjectCache {
         dir = this.directory(id);
         meta =
           id === 'legacy'
-            ? { id, createdAt: null, files: [], source: '旧版本缓存' }
+            ? { id, createdAt: null, files: [], source: L('text0258') }
             : JSON.parse(fs.readFileSync(path.join(dir, 'project.json'), 'utf8'));
       } catch {
         continue;
@@ -138,8 +139,8 @@ class ProjectCache {
   }
   async clear(id) {
     const row = (await this.list()).find((r) => r.id === id);
-    if (!row) throw Error('项目不存在');
-    if (row.active && id !== this.id) throw Error('该项目仍在另一个窗口使用，请先关闭对应窗口');
+    if (!row) throw Error(L('text0259'));
+    if (row.active && id !== this.id) throw Error(L('text0260'));
     const dir = this.directory(id);
     await this.erase(dir);
     if (id === this.id) {

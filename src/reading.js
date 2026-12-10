@@ -1,8 +1,8 @@
-// 中文说明：日志阅读扩展：行标注编辑及相邻页面的有界连续滚动缓存。
+// 日志阅读扩展：行标注编辑及相邻页面的有界连续滚动缓存。
 (() => {
   const directory = document.createElement('button');
   directory.id = 'open-directory';
-  directory.textContent = '打开日志目录';
+  directory.textContent = L('text0271');
   directory.onclick = () => {
     window.openLogDirectory = true;
     $('open-files').click();
@@ -10,8 +10,8 @@
   $('open-files').after(directory);
   const focus = document.createElement('button');
   focus.id = 'reading-focus';
-  focus.textContent = '收起工具区';
-  focus.title = '隐藏或展开上下功能区（Ctrl+Shift+H）';
+  focus.textContent = L('text0122');
+  focus.title = L('text0272');
   document.body.append(focus);
   const toggle = () => {
     const hidden = document.body.classList.toggle('reading-focus');
@@ -31,8 +31,7 @@
   panel.id = 'annotation-panel';
   panel.className = 'annotation-panel';
   panel.hidden = true;
-  panel.innerHTML =
-    '<div class="about-head"><strong>行标注</strong><button id="annotation-close">×</button></div><pre id="annotation-line"></pre><textarea id="annotation-text" maxlength="2000" rows="4" placeholder="为这行日志写标注…"></textarea><div class="annotation-actions"><button id="annotation-save">保存标注</button><button id="annotation-remove">删除标注</button></div>';
+  panel.innerHTML = L('text0273');
   document.body.append(panel);
   const open = (row) => {
     if (!row?.noteKey) return;
@@ -49,11 +48,12 @@
     if (!text) return;
     const badge = document.createElement('button');
     badge.className = 'annotation-badge';
+    badge.contentEditable = 'false';
     badge.textContent = '';
     badge.dataset.note = text;
     badge.dataset.key = row.noteKey;
-    badge.title = '标注：' + text;
-    badge.setAttribute('aria-label', '编辑行标注');
+    badge.title = L('text0274') + text;
+    badge.setAttribute('aria-label', L('text0275'));
     badge.onclick = (event) => {
       event.stopPropagation();
       open(row);
@@ -98,7 +98,7 @@
   window.appendAnnotationAction = (menu, row) => {
     if (!row?.noteKey) return;
     const button = document.createElement('button');
-    button.textContent = notes[row.noteKey] ? '编辑此行标注' : '标注此行';
+    button.textContent = notes[row.noteKey] ? L('text0276') : L('text0277');
     button.setAttribute('role', 'menuitem');
     button.onclick = () => {
       closeCopyMenu();
@@ -116,7 +116,7 @@
       notes = await api.annotations({ key: editing.noteKey, text, row: editing });
       refresh();
       ux.close(panel);
-      notice('标注已保存；翻页、筛选和重新打开同一文件时仍跟随原始行。');
+      notice(L('text0278'));
     });
   $('annotation-save').onclick = () => save($('annotation-text').value);
   $('annotation-remove').onclick = () => save('');

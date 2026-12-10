@@ -1,4 +1,4 @@
-# 中文说明：提交和 PR 自动执行格式、核心测试及不依赖真实设备的 Windows 界面回归，不发布应用。
+# 提交和 PR 自动执行格式、核心测试及不依赖真实设备的 Windows 界面回归，不发布应用。
 name: Windows CI
 on:
   push:
@@ -39,8 +39,13 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          foreach ($test in @('empty-search-ui','clear-equivalent-ui','protected-toolbar-ui','shortcuts-ui','selection-color-submenu-ui')) {
+          foreach ($test in @('empty-search-ui','clear-equivalent-ui','protected-toolbar-ui','shortcuts-ui','selection-color-submenu-ui','workbench-20261210-ui','reading-refinements-ui','window-find-ui')) {
             Write-Host "Running $test"
             node "test/$test.cjs"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+
+      - name: Multi-file Shell integration
+        timeout-minutes: 2
+        shell: pwsh
+        run: ./test/shell-selection.ps1

@@ -1,4 +1,5 @@
-// 中文说明：验证源文件与完成状态，保存和恢复索引元数据，处理追加、替换和失效缓存。
+const L = require('./i18n.cjs').t;
+// 验证源文件与完成状态，保存和恢复索引元数据，处理追加、替换和失效缓存。
 const fs = require('node:fs'),
   crypto = require('node:crypto');
 const key = (options) =>
@@ -35,6 +36,7 @@ function invalidate(index) {
   index.db.exec('DELETE FROM cache_state');
 }
 async function save(index, generation) {
+  if (!index.complete) return;
   const files = [];
   for (const file of index.files) {
     const stat = await fs.promises.stat(file);
@@ -68,12 +70,22 @@ async function restore(index, paths, generation) {
     paths.some((p) => !cached.files.some((f) => f.file === p))
   )
     return false;
+  // 兼容旧版本：校验每个文件的末行确实到达文件尾，拒绝被误标为完整的中断索引。
+  const tail = index.db.prepare(
+    'SELECT offset,length FROM lines WHERE file=? ORDER BY offset DESC LIMIT 1',
+  );
+  for (let i = 0; i < cached.files.length; i++) {
+    const size = cached.files[i].size;
+    const row = tail.get(i);
+    if (size && (!row || row.offset + row.length < size - 1 || row.offset + row.length > size))
+      return false;
+  }
   let changed = -1,
     appendOnly = true;
   for (let i = 0; i < cached.files.length; i++) {
     const old = cached.files[i],
       stat = await fs.promises.stat(old.file);
-    if (!stat.isFile()) throw Error('源日志不是普通文件');
+    if (!stat.isFile()) throw Error(L('text0143'));
     if (stat.size !== old.size || stat.mtimeMs !== old.mtime || String(stat.ino) !== old.ino) {
       if (changed < 0) changed = i;
       if (
@@ -94,7 +106,8 @@ async function restore(index, paths, generation) {
   if (changed < 0) {
     index.indexing = false;
     index.scanning = false;
-    index.cacheReuse = '完整复用';
+    index.complete = true;
+    index.cacheReuse = L('text0144');
     if (cached.query !== key(index.options)) index.configure(index.options, index.revision);
     else index.onStateChange?.();
     return true;
@@ -116,7 +129,7 @@ async function restore(index, paths, generation) {
   index.total = Number(counts.n);
   index.matchedTotal = Number(counts.m);
   index.resume = { file: changed, offset: last?.offset || 0, files: cached.files };
-  index.cacheReuse = '增量更新';
+  index.cacheReuse = L('text0145');
   return false;
 }
 module.exports = { key, signature, read, invalidate, save, restore };

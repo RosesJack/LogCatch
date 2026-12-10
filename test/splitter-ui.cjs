@@ -1,4 +1,4 @@
-// 中文说明：回归验证：分屏分隔条的鼠标和键盘拖动，校验并保存两块面板比例。
+// 回归验证：分屏分隔条的鼠标和键盘拖动，校验并保存两块面板比例。
 const {_electron:electron}=require('@playwright/test');const assert=require('node:assert/strict');const fs=require('node:fs');const os=require('node:os');const path=require('node:path');
 (async()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'logcatch-splitter-'));let app;
  const launch=async()=>{app=await electron.launch({executablePath:process.env.LOGCATCH_EXECUTABLE,args:[...(process.env.LOGCATCH_EXECUTABLE?[]:['.']),`--user-data-dir=${dir}`]});const page=await app.firstWindow();await page.waitForSelector('#log-splitter');await page.waitForFunction(()=>document.body.dataset.layout==='split'||document.body.dataset.layout==='stacked');return page;};

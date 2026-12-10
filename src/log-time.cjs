@@ -1,4 +1,4 @@
-// 中文说明：解析日志行开头的时间，用于确定多文件的稳定展示顺序。
+// 解析日志行开头的时间，用于确定多文件的稳定展示顺序。
 // Missing date components are inferred from the file's modification date.
 function logTime(text, reference) {
   const m = text

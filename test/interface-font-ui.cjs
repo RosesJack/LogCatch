@@ -1,4 +1,4 @@
-// 中文说明：回归验证：验证 interface-font-ui 对应功能的正常流程、状态同步及边界情况。
+// 回归验证：验证 interface-font-ui 对应功能的正常流程、状态同步及边界情况。
 const {_electron:electron}=require('@playwright/test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');

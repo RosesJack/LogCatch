@@ -1,4 +1,5 @@
-// 中文说明：正则编译缓存、级别和进程选项规范化，以及关键词高亮范围计算。
+const L = require('./i18n.cjs').t;
+// 正则编译缓存、级别和进程选项规范化，以及关键词高亮范围计算。
 const { RE2JS } = require('re2js');
 const patterns = new Map();
 function pattern(text, sensitive) {
@@ -8,7 +9,7 @@ function pattern(text, sensitive) {
     try {
       patterns.set(key, RE2JS.compile(text, sensitive ? 0 : RE2JS.CASE_INSENSITIVE));
     } catch (e) {
-      throw Error('正则表达式无效：' + e.message);
+      throw Error(L('text0261') + e.message);
     }
   }
   return patterns.get(key);

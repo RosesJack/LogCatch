@@ -1,4 +1,5 @@
-// 中文说明：主进程阅读服务：标注持久化、主题分享、页内查找及标注定位 IPC。
+const L = require('./i18n.cjs').t;
+// 主进程阅读服务：标注持久化、主题分享、页内查找及标注定位 IPC。
 const fs = require('node:fs');
 const path = require('node:path');
 function register({ dataDir, ipcMain, dialog, win, app, settings, save, rpc, openNote }) {
@@ -18,10 +19,10 @@ function register({ dataDir, ipcMain, dialog, win, app, settings, save, rpc, ope
     const generation = ++jumpGeneration;
     await rpc('note-resolve-cancel');
     const check = () => {
-      if (generation !== jumpGeneration) throw Error('定位已取消');
+      if (generation !== jumpGeneration) throw Error(L('text0247'));
     };
     check();
-    if (!notes[data?.key]) throw Error('标注已删除');
+    if (!notes[data?.key]) throw Error(L('text0262'));
     const context = contexts[data.key];
     const stats = await rpc('stats');
     check();
@@ -45,12 +46,23 @@ function register({ dataDir, ipcMain, dialog, win, app, settings, save, rpc, ope
     styles = JSON.parse(fs.readFileSync(styleFile, 'utf8'));
   } catch {}
   ipcMain.handle('annotation-style', (_, data) => {
-    if (!data) return styles;
-    if (!/^[a-f0-9]{64}$/.test(data.key)) throw Error('无效标注');
+    if (!data)
+      return {
+        __default: settings.annotationDefault || {
+          dotColor: '#ff0000',
+          lineColor: '#ff0000',
+          bubbleBorderColor: '#ff0000',
+        },
+        ...styles,
+      };
+    if (!/^[a-f0-9]{64}$/.test(data.key)) throw Error(L('text0263'));
     if (data.reset) delete styles[data.key];
     else {
-      if (!styles[data.key] && Object.keys(styles).length >= 10000) throw Error('标注样式超过上限');
+      if (!styles[data.key] && Object.keys(styles).length >= 10000) throw Error(L('text0264'));
       styles[data.key] = require('./annotation-style.cjs').normalizeStyle(data.value);
+      const { dx, dy, pointDx, ...appearance } = styles[data.key];
+      settings.annotationDefault = appearance;
+      save();
     }
     fs.writeFileSync(styleFile, JSON.stringify(styles));
     return styles;
@@ -103,10 +115,20 @@ function register({ dataDir, ipcMain, dialog, win, app, settings, save, rpc, ope
       typeof data.text !== 'string' ||
       data.text.length > 2000
     )
-      throw Error('标注无效或超过 2000 字');
+      throw Error(L('text0265'));
     if (data.text.trim()) {
-      if (!notes[data.key] && Object.keys(notes).length >= 10000)
-        throw Error('最多保存 10000 条标注');
+      if (!notes[data.key] && Object.keys(notes).length >= 10000) throw Error(L('text0266'));
+      if (!notes[data.key])
+        styles[data.key] = require('./annotation-style.cjs').normalizeStyle({
+          line: 'straight',
+          dx: null,
+          dy: null,
+          ...(settings.annotationDefault || {
+            dotColor: '#ff0000',
+            lineColor: '#ff0000',
+            bubbleBorderColor: '#ff0000',
+          }),
+        });
       notes[data.key] = data.text.trim();
       if (
         data.row &&
@@ -136,7 +158,7 @@ function register({ dataDir, ipcMain, dialog, win, app, settings, save, rpc, ope
           (p) => path.resolve(p).toLowerCase() === target,
         )
       )
-        throw Error('不能覆盖内部配置');
+        throw Error(L('text0267'));
       await fs.promises.writeFile(
         r.filePath,
         JSON.stringify(
@@ -151,13 +173,13 @@ function register({ dataDir, ipcMain, dialog, win, app, settings, save, rpc, ope
       );
       return true;
     }
-    if (data?.type !== 'import') throw Error('无效操作');
+    if (data?.type !== 'import') throw Error(L('text0198'));
     const r = await dialog.showOpenDialog(win, {
       properties: ['openFile'],
-      filters: [{ name: '主题', extensions: ['json'] }],
+      filters: [{ name: L('text0268'), extensions: ['json'] }],
     });
     if (r.canceled) return null;
-    if ((await fs.promises.stat(r.filePaths[0])).size > 1048576) throw Error('主题文件过大');
+    if ((await fs.promises.stat(r.filePaths[0])).size > 1048576) throw Error(L('text0269'));
     const parsed = JSON.parse(
       (await fs.promises.readFile(r.filePaths[0], 'utf8')).replace(/^\uFEFF/, ''),
     );
@@ -168,7 +190,7 @@ function register({ dataDir, ipcMain, dialog, win, app, settings, save, rpc, ope
       typeof parsed.theme !== 'object' ||
       Array.isArray(parsed.theme)
     )
-      throw Error('无效的主题文件');
+      throw Error(L('text0270'));
     settings.theme = require('./theme.cjs').normalizeTheme(parsed.theme);
     save();
     return { ...settings.theme, palette: require('./theme.cjs').palette(settings.theme) };

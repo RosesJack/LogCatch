@@ -1,4 +1,5 @@
-// 中文说明：单线程流式分批查询；每代固定匹配器，批次之间让出执行权以便取消。
+const L = require('./i18n.cjs').t;
+// 单线程流式分批查询；每代固定匹配器，批次之间让出执行权以便取消。
 // Capture immutable matcher options for each generation; batches bound cancellation latency.
 const fs = require('node:fs');
 const { MAX_LINE } = require('./core.cjs');
@@ -20,7 +21,7 @@ async function* batches(file) {
         .replace(/^\uFEFF/, '')
         .replace(/\r$/, '');
       if (text.length > MAX_LINE || bytes > MAX_LINE * 4)
-        text = text.slice(0, MAX_LINE) + ' …[单行已截断]';
+        text = text.slice(0, MAX_LINE) + L('text0124');
       rows.push(text);
       if (rows.length >= 4000) {
         yield rows;
@@ -42,7 +43,7 @@ async function* batches(file) {
       .replace(/^\uFEFF/, '')
       .replace(/\r$/, '');
     if (text.length > MAX_LINE || length > MAX_LINE * 4)
-      text = text.slice(0, MAX_LINE) + ' …[单行已截断]';
+      text = text.slice(0, MAX_LINE) + L('text0124');
     rows.push(text);
   }
   if (rows.length) yield rows;
@@ -84,7 +85,7 @@ async function scan(index, options, generation) {
   }
   if (generation !== index.generation) return;
   flush();
-  if (id !== index.total) throw Error('源文件行数已变化，请重新打开');
+  if (id !== index.total) throw Error(L('text0147'));
   index.queryProcessed = id;
   index.indexing = false;
   await require('./file-cache.cjs').save(index, generation);

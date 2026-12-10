@@ -1,4 +1,4 @@
-// 中文说明：回归验证：验证 note-cancel.test 对应功能的正常流程、状态同步及边界情况。
+// 回归验证：验证 note-cancel.test 对应功能的正常流程、状态同步及边界情况。
 const {test}=require('node:test'),assert=require('node:assert/strict'),{DatabaseSync}=require('node:sqlite');
 const {resolveNote}=require('../src/note-resolve.cjs');
 test('long annotation resolution stops after cancellation instead of scanning the remaining rows',async()=>{

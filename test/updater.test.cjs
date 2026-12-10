@@ -1,4 +1,4 @@
-// 中文说明：回归验证：检查 GitHub 版本、下载与取消、校验完整性及每日提醒节流。
+// 回归验证：检查 GitHub 版本、下载与取消、校验完整性及每日提醒节流。
 const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const os=require('node:os');const path=require('node:path');const crypto=require('node:crypto');const {Updater,newer}=require('../src/updater.cjs');
 const payload=Buffer.from('MZ mock verified executable');const sha=crypto.createHash('sha256').update(payload).digest('hex');const release={tag_name:'v2.0.0',draft:false,prerelease:false,assets:[{name:'LogCatch-2.0.0-win-x64.exe',state:'uploaded',size:payload.length,digest:'sha256:'+sha}],body:'notes'};
 test('versions compare numerically',()=>{assert.equal(newer('v1.14.0','1.9.9'),true);assert.equal(newer('1.14.0','1.14.0'),false);assert.equal(newer('1.13.9','1.14.0'),false);assert.throws(()=>newer('v2.0.0-rc1','1.0.0'));});

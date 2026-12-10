@@ -1,13 +1,15 @@
-// 中文说明：搜索进度展示、取消任务及完成/错误时的加载状态复位。
+// 搜索进度展示、取消任务及完成/错误时的加载状态复位。
 (() => {
+  let scanning = false;
   const task = document.createElement('div');
   task.id = 'search-task';
   task.hidden = true;
-  task.innerHTML =
-    '<span id="search-task-label">正在搜索</span><progress id="search-task-progress" max="100"></progress><button id="search-task-cancel" title="取消搜索" aria-label="取消搜索">×</button>';
+  task.innerHTML = L('text0424');
   $('notice').before(task);
   window.updateSearchProgress = (stats) => {
-    const running = stats.queryRunning ?? stats.indexing;
+    scanning = !!stats.scanning;
+    $('search-task-cancel').title = scanning ? L('cancelLoading') : L('cancelSearch');
+    const running = stats.scanning || (stats.queryRunning ?? stats.indexing);
     task.hidden = !running;
     if (!running) return;
     const total = stats.queryTotal || 0,
@@ -17,14 +19,16 @@
       const percent = Math.min(99, Math.floor((done / total) * 100));
       progress.value = percent;
       $('search-task-label').textContent =
-        (stats.scanning ? '加载索引并筛选 ' : '正在搜索 ') + percent + '%';
+        (stats.scanning ? L('text0425') : L('text0426')) + percent + '%';
     } else {
       progress.removeAttribute('value');
-      $('search-task-label').textContent = '正在搜索…';
+      $('search-task-label').textContent = stats.scanning ? L('text0427') : L('text0300');
     }
   };
   $('search-task-cancel').onclick = () =>
     action(async () => {
+      const canceledLoading = scanning;
+      if (canceledLoading) await api.stop();
       const result = await api['cancel-query']();
       ruleGeneration++;
       querySubmitting = false;
@@ -38,6 +42,6 @@
       views.hit.page = 1;
       lastFetchKey = '';
       renderView('hit', { rows: [], count: 0, pages: 1, page: 1, revision });
-      notice('搜索已取消，可以修改条件后重新搜索。');
+      notice(canceledLoading ? L('loadingCanceled') : L('text0428'));
     });
 })();

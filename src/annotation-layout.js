@@ -1,4 +1,4 @@
-// 中文说明：计算气泡布局与避让，尽量保留可见的锚点和指向关系。
+// 计算气泡布局与避让，尽量保留可见的锚点和指向关系。
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.AnnotationLayout = factory();

@@ -1,4 +1,4 @@
-// 中文说明：创建 GitHub 草稿、上传校验后的产物和清单，并按参数正式发布。
+// 创建 GitHub 草稿、上传校验后的产物和清单，并按参数正式发布。
 const fs = require('node:fs');
 const path = require('node:path');
 const cp = require('node:child_process');

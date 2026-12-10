@@ -1,4 +1,4 @@
-// 中文说明：工具栏悬停放大效果，限制动画对象并保持布局尺寸稳定。
+// 工具栏悬停放大效果，限制动画对象并保持布局尺寸稳定。
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   for (const bar of document.querySelectorAll('.top-controls,.panel-head')) {

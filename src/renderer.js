@@ -1,6 +1,6 @@
-// 中文说明：日志界面状态和事件：条件搜索、分页渲染、选择复制、上下文菜单及面板切换动画。
+// 日志界面状态和事件：条件搜索、分页渲染、选择复制、上下文菜单及面板切换动画。
 // UI state: ruleGeneration rejects stale search responses; sizeGeneration rejects stale pages.
-let projectLoading = false;
+let projectLoading = !!window.logcatch.initialTheme.loadingFiles;
 const $ = (id) => document.getElementById(id),
   api = window.logcatch;
 const busyOperations = new Set([
@@ -64,7 +64,7 @@ const headerActions = document.createElement('div');
 headerActions.className = 'header-actions';
 for (const id of ['open-files', 'demo', 'adb', 'hdc']) headerActions.append($(id));
 const deviceToggle = document.createElement('button');
-deviceToggle.textContent = '设备连接';
+deviceToggle.textContent = L('text0293');
 deviceToggle.onclick = () => {
   document.body.classList.toggle('show-device');
   window.updateDeviceConnection?.();
@@ -77,7 +77,10 @@ let pageSizes = { all: 200, hit: 200 },
 const views = { all: { page: 'last', data: null }, hit: { page: 'last', data: null } };
 api.onProjectLoad((state) => {
   projectLoading = !!state.loading;
-  notice(state.error || '正在加载项目日志…');
+  notice(state.error || L('text0294'));
+  // 加载事件可早于首批索引，空面板立即反馈，避免出现“等待日志流入”。
+  if (!views.all.data?.rows.length)
+    renderView('all', views.all.data || { rows: [], count: 0, pages: 1, page: 1, revision }, true);
 });
 function notice(text) {
   if ($('notice').textContent === text) return;
@@ -138,7 +141,7 @@ function renderRules() {
     const color = document.createElement('input');
     color.type = 'color';
     color.value = r.color;
-    color.title = '修改颜色';
+    color.title = L('text0295');
     color.onchange = () => {
       r.color = color.value;
       renderRules();
@@ -150,7 +153,7 @@ function renderRules() {
     chip.classList.toggle('rule-disabled', !!r.disabled);
     const remove = document.createElement('button');
     remove.textContent = '×';
-    remove.title = '删除关键词';
+    remove.title = L('text0296');
     remove.onclick = () => {
       rules.splice(i, 1);
       renderRules();
@@ -160,6 +163,18 @@ function renderRules() {
       event.preventDefault();
       showRuleMenu(event, r);
     };
+    if (i > 0) {
+      const join = document.createElement('button');
+      join.className = 'rule-join';
+      join.textContent = (r.join || $('mode').value) === 'all' ? 'AND' : 'OR';
+      join.title = L('text0297');
+      join.onclick = () => {
+        r.join = (r.join || $('mode').value) === 'all' ? 'any' : 'all';
+        renderRules();
+        action(apply);
+      };
+      chip.append(join);
+    }
     chip.append(color, text, remove);
     root.append(chip);
   });
@@ -232,7 +247,7 @@ async function apply(explicitSearch = false) {
   views.all.data = null;
   views.hit.data = null;
   historyCursor = 0;
-  notice('正在搜索全部日志，命中结果显示在右侧…');
+  notice(L('text0298'));
   await tick();
 }
 function addKeyword(replace) {
@@ -241,11 +256,11 @@ function addKeyword(replace) {
     api['search-history']({ text })
       .then(window.updateSearchHistory)
       .catch(() => {});
-    if (!replace && rules.length >= 20) {
-      notice('最多支持 20 个关键词');
+    if (!replace && rules.length >= 30) {
+      notice(L('text0123'));
       return;
     }
-    const rule = { text, color: $('color').value };
+    const rule = { text, color: $('color').value, join: $('mode').value };
     rules = replace ? [rule] : [...rules, rule];
     $('keyword').value = '';
     renderRules();
@@ -257,7 +272,10 @@ $('keyword').onkeydown = (e) => {
   if (e.key === 'Enter') addKeyword(false);
 };
 $('apply').onclick = () => addKeyword(false);
-$('mode').onchange = () => action(apply);
+// 此选项决定下一条条件的连接关系；已有条件可点各自的 AND/OR 修改。
+$('mode').onchange = () => {
+  renderRules();
+};
 $('sensitive').onchange = () => action(apply);
 $('reset-rules').onclick = () => {
   rules = [];
@@ -318,6 +336,7 @@ function logRowHeight() {
 function renderView(name, data, force = false) {
   if (!force && window.localFindHold?.(name)) return;
   data = window.continuousPage?.(name, data) || data;
+  data = { ...data, loadingFiles: name === 'all' && projectLoading };
   const view = views[name],
     previous = view.data;
   view.data = data;
@@ -331,6 +350,7 @@ function renderView(name, data, force = false) {
     previous.revision === data.revision &&
     previous.orderVersion === data.orderVersion &&
     previous.indexing === data.indexing &&
+    previous.loadingFiles === data.loadingFiles &&
     previous.rows[0]?.id === data.rows[0]?.id &&
     previous.rows.at(-1)?.id === data.rows.at(-1)?.id &&
     previous.rows.length === data.rows.length
@@ -340,6 +360,8 @@ function renderView(name, data, force = false) {
     top = body.scrollTop,
     left = body.scrollLeft,
     fragment = document.createDocumentFragment();
+  // 空态提示属于界面内容，不提供编辑器光标；有日志时保留跨行移动与选择。
+  body.contentEditable = data.rows.length ? 'true' : 'false';
   const reusable = new Map(
     previous?.revision === data.revision && previous.orderVersion === data.orderVersion
       ? [...body.querySelectorAll('.log-row')].map((node) => [Number(node.dataset.id), node])
@@ -348,18 +370,29 @@ function renderView(name, data, force = false) {
   if (!data.rows.length) {
     const empty = document.createElement('div');
     empty.className = 'empty';
+    empty.contentEditable = 'false';
+    empty.classList.toggle('is-loading', !!data.loadingFiles);
     const icon = document.createElement('b');
     icon.textContent = name === 'all' ? '⌁' : '⌕';
     const text = document.createElement('span');
-    text.textContent =
-      name === 'all' ? '等待日志流入' : data.indexing ? '正在搜索…' : '没有命中结果';
-    const small = document.createElement('small');
-    small.textContent =
-      name === 'all'
-        ? '连接设备，开始一次调试'
+    text.textContent = data.loadingFiles
+      ? L('fileLoadingTitle')
+      : name === 'all'
+        ? document.body.classList.contains('file-mode')
+          ? L('fileEmptyTitle')
+          : L('text0299')
         : data.indexing
-          ? '搜索结果将陆续显示'
-          : '输入关键词后按 Enter 搜索，或用「＋ 追加」组合条件';
+          ? L('text0300')
+          : L('text0301');
+    const small = document.createElement('small');
+    small.textContent = data.loadingFiles
+      ? L('fileLoadingHint')
+      : name === 'all'
+        ? L('text0302')
+        : data.indexing
+          ? L('text0303')
+          : L('text0304');
+    if (data.loadingFiles) small.dataset.loadingHint = 'true';
     empty.append(icon, text, small);
     fragment.append(empty);
   }
@@ -412,8 +445,9 @@ function renderView(name, data, force = false) {
     line.dataset.id = row.id;
     const no = document.createElement(name === 'hit' ? 'button' : 'span');
     no.className = 'line-no' + (name === 'hit' ? ' context-link' : '');
+    no.contentEditable = 'false';
     if (name === 'hit') {
-      no.title = '点击行号，在左侧查看上下文';
+      no.title = L('text0305');
       no.onclick = () => action(() => locateLine({ line: row.id }));
     }
     no.textContent = row.id;
@@ -422,6 +456,7 @@ function renderView(name, data, force = false) {
     if (row.file) {
       const origin = document.createElement('span');
       origin.className = 'file-source';
+      origin.contentEditable = 'false';
       origin.title = row.file;
       origin.textContent = row.file.split(/[\\/]/).at(-1);
       content.append(origin);
@@ -449,7 +484,7 @@ const resultAnimations = new Set();
 let lastResultPulse = -Infinity;
 const activity = document.createElement('span');
 activity.className = 'result-activity';
-activity.title = '新结果';
+activity.title = L('text0306');
 $('hit-panel').querySelector('.panel-head>div').append(activity);
 function cancelResultAnimations() {
   for (const animation of resultAnimations) animation.cancel();
@@ -528,6 +563,8 @@ async function tick() {
   ticking = true;
   try {
     const stats = await api.stats();
+    if (stats.scanning) projectLoading = true;
+    else if (!stats.fileMode && stats.running) projectLoading = false;
     pollDelay = stats.indexing ? 100 : 1000;
     window.updateSearchProgress?.(stats);
     showQueryState(
@@ -540,43 +577,45 @@ async function tick() {
     $('all-count').textContent = stats.total.toLocaleString();
     $('source').textContent = stats.source;
     $('status').textContent = paused
-      ? '显示已暂停 · 后台继续采集'
+      ? L('text0307')
       : selectionHeld()
-        ? '正在选择日志 · 后台继续采集'
+        ? L('text0308')
         : stats.running
-          ? '正在采集'
-          : '就绪';
+          ? L('text0309')
+          : L('text0310');
     $('live-dot').classList.toggle('live', stats.running);
     $('running-badge').textContent = stats.running ? 'LIVE' : 'IDLE';
     $('start').disabled = stats.running;
     $('stop').disabled = !(stats.running || (stats.fileMode && stats.indexing));
     $('metrics').textContent =
-      `缓存 ${(stats.bytes / 1048576).toFixed(1)} MiB · 已轮转 ${stats.evicted.toLocaleString()} 行 · 待写 ${stats.queued} 行 · 主进程 ${stats.memory} MiB`;
-    $('storage-fill').style.width = `${Math.min(100, (stats.bytes / 268435456) * 100)}%`;
-    $('storage-text').textContent = `${(stats.bytes / 1048576).toFixed(1)} MiB / 256 MiB`;
+      `${L('text0311')}${(stats.bytes / 1048576).toFixed(1)}${L('text0312')}${stats.evicted.toLocaleString()}${L('text0313')}${stats.queued}${L('text0314')}${stats.memory} MiB`;
+    $('storage-fill').style.width =
+      `${Math.min(100, (stats.projectBytes / ((stats.captureLimits?.gib || 10) * 1073741824)) * 100)}%`;
+    $('storage-text').textContent =
+      `${(stats.bytes / 1048576).toFixed(1)} MiB / ${stats.captureLimits?.gib || 10} GiB`;
     $('filter-state').textContent = dirtyRules
-      ? '规则有修改，点击「应用规则」生效'
+      ? L('text0315')
       : stats.indexing
         ? stats.fileMode
-          ? '文件索引中 · ' + (stats.progress / 1048576).toFixed(1) + ' MiB 已扫描'
-          : '正在分批索引历史日志…'
-        : '索引就绪 · 最多 20 个关键词';
+          ? L('text0316') + (stats.progress / 1048576).toFixed(1) + L('text0317')
+          : L('text0318')
+        : L('text0319');
     if (stats.fileMode) {
-      $('storage-text').textContent = '文件原文 ' + (stats.bytes / 1048576).toFixed(1) + ' MiB';
+      $('storage-text').textContent = L('text0320') + (stats.bytes / 1048576).toFixed(1) + ' MiB';
       $('storage-fill').style.width = '0%';
       $('metrics').textContent =
-        '文件模式 · ' +
+        L('text0321') +
         stats.total.toLocaleString() +
-        ' 行已索引 · ' +
+        L('text0322') +
         (stats.progress / 1048576).toFixed(1) +
-        ' MiB 已扫描';
+        L('text0317');
     }
     if (projectLoading && stats.fileMode && !stats.indexing) {
       projectLoading = false;
       notice(
         stats.error
-          ? '项目加载失败：' + stats.error
-          : '项目加载完成，共 ' + stats.total.toLocaleString() + ' 行日志。',
+          ? L('text0166') + stats.error
+          : L('text0323') + stats.total.toLocaleString() + L('text0324'),
       );
     }
     if (!stats.indexing) {
@@ -624,7 +663,7 @@ async function tick() {
         window.refreshFindDecorations?.();
         if (queryPending && !hit.indexing) {
           queryPending = false;
-          notice('查询完成，共 ' + hit.count.toLocaleString() + ' 行命中。');
+          notice(L('text0325') + hit.count.toLocaleString() + L('text0326'));
         }
         lastFetchKey = fetchKey;
       }
@@ -665,21 +704,21 @@ for (const name of ['all', 'hit']) {
   $(name + '-export').onclick = () =>
     action(async () => {
       if (await api.export(views[name].data?.pageRows || views[name].data?.rows || []))
-        notice('当前页已导出。');
+        notice(L('text0327'));
     });
 }
 let deviceRefresh = null;
 async function refresh(silent = false) {
   if (deviceRefresh) return deviceRefresh;
   deviceRefresh = (async () => {
-    if (!silent) notice('正在查找设备…');
+    if (!silent) notice(L('text0328'));
     const selected = devices[$('devices').value];
     const result = await api.devices();
     devices = result.devices;
     $('devices').replaceChildren();
     const hint = document.createElement('option');
     hint.value = '';
-    hint.textContent = devices.length ? '选择设备' : '未发现设备';
+    hint.textContent = devices.length ? L('text0116') : L('text0329');
     $('devices').append(hint);
     devices.forEach((d, i) => {
       const option = document.createElement('option');
@@ -695,8 +734,8 @@ async function refresh(silent = false) {
     if (!silent)
       notice(
         result.errors.length
-          ? '设备扫描完成。' + result.errors.join('；')
-          : '找到 ' + devices.length + ' 台设备',
+          ? L('text0330') + result.errors.join('；')
+          : L('text0331') + devices.length + L('text0332'),
       );
   })().finally(() => {
     deviceRefresh = null;
@@ -710,15 +749,15 @@ $('refresh').onclick = () => action(refresh);
 $('start').onclick = () =>
   action(async () => {
     const device = devices[$('devices').value];
-    if (!device) throw Error('请先选择设备，或使用演示模式。');
+    if (!device) throw Error(L('text0333'));
     await api.start(device);
-    notice('正在读取设备日志…');
+    notice(L('text0334'));
     tick();
   });
 $('stop').onclick = () =>
   action(async () => {
     await api.stop();
-    notice('采集已停止，历史日志可以继续翻页。');
+    notice(L('text0335'));
     tick();
   });
 $('demo').onclick = () =>
@@ -726,7 +765,7 @@ $('demo').onclick = () =>
     await api.start({ kind: 'demo' });
     views.all.page = views.hit.page = 'last';
     $('all-follow').checked = $('hit-follow').checked = true;
-    notice('演示模式：每秒约 1,000 行。可修改关键词、翻页或暂停显示。');
+    notice(L('text0336'));
     tick();
   });
 $('pause').onclick = () => {
@@ -737,19 +776,19 @@ $('pause').onclick = () => {
 };
 $('clear').onclick = () =>
   action(async () => {
-    if (!confirm('清空本地日志缓存并停止采集？此操作无法撤销。')) return;
+    if (!confirm(L('text0337'))) return;
     const result = await api.clear();
     revision = result.revision;
     views.all.page = views.hit.page = 'last';
     views.all.data = views.hit.data = null;
-    notice('本地缓存已清空。');
+    notice(L('text0338'));
     tick();
   });
 for (const kind of ['adb', 'hdc'])
   $(kind).onclick = () =>
     action(async () => {
       await api['tool-path'](kind);
-      notice(`${kind.toUpperCase()} 路径已更新，点击刷新查找设备。`);
+      notice(`${kind.toUpperCase()}${L('text0339')}`);
     });
 window.initialLayoutReady = (async () => {
   const settings = await api.settings();
@@ -757,7 +796,7 @@ window.initialLayoutReady = (async () => {
   pageSizes = settings.pageSizes || { all: 200, hit: 200 };
   for (const name of ['all', 'hit']) $(name + '-size').value = pageSizes[name];
   updatePageSizeStatus();
-  rules = settings.rules;
+  rules = settings.rules.map((r) => ({ ...r, join: r.join || settings.mode }));
   appliedRules = rules.filter((r) => !r.disabled && !r.negate).map((r) => ({ ...r }));
   appliedSensitive = settings.sensitive;
   $('mode').value = settings.mode;
@@ -766,6 +805,7 @@ window.initialLayoutReady = (async () => {
   $('query-level').value = settings.level || '';
   $('sensitive').checked = settings.sensitive;
   renderRules();
+  if (projectLoading) renderView('all', { rows: [], count: 0, pages: 1, page: 1, revision }, true);
 })();
 action(async () => {
   await window.initialLayoutReady;
@@ -800,9 +840,7 @@ $('open-files').onclick = () =>
     views.all.data = views.hit.data = null;
     views.all.page = views.hit.page = 1;
     $('all-follow').checked = $('hit-follow').checked = false;
-    notice(
-      '正在按各文件首行开头的时间排序；文件内部保持原始行序。首行无法识别时间的文件排在最后。',
-    );
+    notice(L('text0340'));
     await tick();
   });
 
@@ -810,9 +848,9 @@ for (const name of ['all', 'hit']) {
   const input = document.createElement('input');
   input.type = 'number';
   input.min = '1';
-  input.placeholder = '跳页';
+  input.placeholder = L('text0341');
   input.className = 'page-jump';
-  input.title = '输入页码，按 Enter 跳转';
+  input.title = L('text0342');
   input.onkeydown = (e) => {
     if (e.key === 'Enter') {
       views[name].page = Math.max(1, Number(input.value) || 1);
@@ -884,11 +922,11 @@ function selectionText() {
 }
 async function copyText(text) {
   if (!text) {
-    notice('请先选择日志文本，或复制本页。');
+    notice(L('text0343'));
     return;
   }
   await api['copy-text'](text);
-  notice('已复制日志到剪贴板。');
+  notice(L('text0344'));
 }
 function pageText(name) {
   return (views[name].data?.rows || []).map((row) => row.text).join('\r\n');
@@ -905,12 +943,12 @@ function closeCopyMenu() {
 for (const name of ['all', 'hit']) {
   const body = $(name + '-body');
   body.tabIndex = 0;
-  body.title = '拖选日志后按 Ctrl+C 复制；Ctrl+A 选择本面板当前页；右键查看更多复制选项';
-  body.setAttribute('aria-label', name === 'all' ? '全部日志，可选择复制' : '命中日志，可选择复制');
+  body.title = L('text0345');
+  body.setAttribute('aria-label', name === 'all' ? L('text0346') : L('text0347'));
   const button = document.createElement('button');
   button.id = name + '-copy';
-  button.textContent = '复制本页';
-  button.title = '复制当前面板本页原始日志';
+  button.textContent = L('text0284');
+  button.title = L('text0348');
   button.onclick = () => action(() => copyText(pageText(name)));
   $(name + '-export').before(button);
   body.addEventListener('pointerdown', (event) => {
@@ -938,12 +976,12 @@ for (const name of ['all', 'hit']) {
     copyMenu.replaceChildren();
     const row = event.target.closest('.log-row');
     const actions = [
-      ['复制选中文本', selectionText()],
+      [L('text0349'), selectionText()],
       [
-        '复制此行',
+        L('text0350'),
         views[name].data?.rows.find((item) => String(item.id) === row?.dataset.id)?.text || '',
       ],
-      ['复制本页', pageText(name)],
+      [L('text0284'), pageText(name)],
     ];
     for (const [label, text] of actions) {
       const item = document.createElement('button');
@@ -987,7 +1025,7 @@ document.addEventListener('copy', (event) => {
   if (!selectedLogBody()) return;
   event.preventDefault();
   event.clipboardData.setData('text/plain', selectionText());
-  notice('已复制选中的日志文本。');
+  notice(L('text0351'));
 });
 document.addEventListener(
   'pointerdown',
@@ -1033,7 +1071,7 @@ for (const id of [
 let favoriteItems = [];
 const favoritesButton = document.createElement('button');
 favoritesButton.id = 'favorites-toggle';
-favoritesButton.textContent = '★ 关键词收藏';
+favoritesButton.textContent = L('text0352');
 favoritesButton.onclick = () =>
   action(async () => {
     const panel = $('favorites-panel');
@@ -1065,9 +1103,7 @@ function renderFavorites() {
   if (!shown.length) {
     const empty = document.createElement('p');
     empty.className = 'favorite-empty';
-    empty.textContent = favoriteItems.length
-      ? '没有找到匹配的收藏'
-      : '还没有收藏。输入常用关键词，或配置组合条件后收藏。';
+    empty.textContent = favoriteItems.length ? L('text0353') : L('text0354');
     list.append(empty);
     return;
   }
@@ -1080,37 +1116,45 @@ function renderFavorites() {
     name.value = item.name;
     name.maxLength = 80;
     name.readOnly = true;
-    name.setAttribute('aria-label', '收藏名称');
+    name.hidden = true;
+    name.setAttribute('aria-label', L('text0355'));
     const tags = document.createElement('div');
     tags.className = 'favorite-tags';
-    for (const rule of item.rules) {
+    for (const [index, rule] of item.rules.entries()) {
       const tag = document.createElement('span');
-      tag.textContent = rule.text;
+      tag.textContent =
+        (index ? ((rule.join || item.mode) === 'all' ? 'AND ' : 'OR ') : '') +
+        (rule.negate ? '! ' : '') +
+        rule.text;
+      tag.classList.toggle('rule-disabled', !!rule.disabled);
       tag.style.color = rule.color;
       tags.append(tag);
     }
     const description = document.createElement('textarea');
     description.className = 'favorite-item-description';
     description.value = item.description || '';
-    description.placeholder = '暂无描述';
+    description.placeholder = L('text0356');
     description.maxLength = 1000;
     description.rows = 1;
     description.readOnly = true;
     description.hidden = !item.description;
-    description.setAttribute('aria-label', '收藏项描述');
+    description.setAttribute('aria-label', L('text0357'));
     const meta = document.createElement('small');
     meta.textContent =
-      (item.mode === 'all' ? '全部匹配 AND' : '任一匹配 OR') +
-      (item.sensitive ? ' · 区分大小写' : ' · 不区分大小写');
+      (new Set(item.rules.slice(1).map((r) => r.join || item.mode)).size > 1
+        ? L('mixedLogic')
+        : (item.rules[1]?.join || item.mode) === 'all'
+          ? L('text0358')
+          : L('text0359')) + (item.sensitive ? L('text0360') : L('text0361'));
     const actions = document.createElement('div');
     actions.className = 'favorite-actions';
     const use = document.createElement('button');
-    use.textContent = '使用查询';
+    use.textContent = L('text0362');
     use.onclick = () =>
       action(async () => {
         getSelection().removeAllRanges();
         selecting = false;
-        rules = item.rules.map((r) => ({ ...r }));
+        rules = item.rules.map((r) => ({ ...r, join: r.join || item.mode }));
         $('keyword').value = '';
         $('mode').value = item.mode;
         $('query-word').checked = !!item.wholeWord;
@@ -1120,43 +1164,44 @@ function renderFavorites() {
         renderRules();
         ux.close($('favorites-panel'));
         await apply();
-        notice('已使用收藏「' + item.name + '」查询全部日志。');
+        notice(L('text0363') + item.name + L('text0364'));
       });
     const rename = document.createElement('button');
-    rename.textContent = '重命名';
+    rename.textContent = L('text0365');
     rename.onclick = () =>
       favoriteAction(async () => {
         if (name.readOnly) {
+          name.hidden = false;
           name.readOnly = false;
           name.focus();
           name.select();
-          rename.textContent = '保存名称';
+          rename.textContent = L('text0366');
           return;
         }
         favoriteItems = await api.favorites({ type: 'rename', id: item.id, name: name.value });
         renderFavorites();
-        $('favorite-status').textContent = '收藏名称已更新。';
+        $('favorite-status').textContent = L('text0367');
       });
     name.onkeydown = (event) => {
       if (event.key === 'Enter' && !name.readOnly) rename.click();
     };
     const remove = document.createElement('button');
-    remove.textContent = '删除';
+    remove.textContent = L('text0057');
     remove.onclick = () =>
       favoriteAction(async () => {
         favoriteItems = await api.favorites({ type: 'delete', id: item.id });
         renderFavorites();
-        $('favorite-status').textContent = '收藏已删除。';
+        $('favorite-status').textContent = L('text0368');
       });
     const editDescription = document.createElement('button');
-    editDescription.textContent = '编辑描述';
+    editDescription.textContent = L('text0369');
     editDescription.onclick = () =>
       favoriteAction(async () => {
         if (description.readOnly) {
           description.hidden = false;
           description.readOnly = false;
           description.focus();
-          editDescription.textContent = '保存描述';
+          editDescription.textContent = L('text0370');
           return;
         }
         favoriteItems = await api.favorites({
@@ -1165,10 +1210,10 @@ function renderFavorites() {
           description: description.value,
         });
         renderFavorites();
-        $('favorite-status').textContent = '描述已保存';
+        $('favorite-status').textContent = L('text0371');
       });
     actions.append(use, rename, editDescription, remove);
-    card.append(name, description, tags, meta, actions);
+    card.append(tags, name, description, meta, actions);
     list.append(card);
   }
 }
@@ -1182,7 +1227,9 @@ async function favoriteAction(fn) {
 $('favorite-save').onclick = () =>
   favoriteAction(async () => {
     const text = $('keyword').value.trim();
-    const snapshot = text ? [{ text, color: $('color').value }] : rules.map((r) => ({ ...r }));
+    const snapshot = rules.map((r) => ({ ...r }));
+    if (text && !snapshot.some((r) => r.text === text))
+      snapshot.push({ text, color: $('color').value, join: $('mode').value });
     favoriteItems = await api.favorites({
       type: 'save',
       name: $('favorite-name').value,
@@ -1196,7 +1243,7 @@ $('favorite-save').onclick = () =>
     });
     $('favorite-search').value = '';
     renderFavorites();
-    $('favorite-status').textContent = '已收藏，重启后仍可使用。';
+    $('favorite-status').textContent = L('text0372');
   });
 $('favorite-search').oninput = renderFavorites;
 $('favorites-close').onclick = () => ux.close($('favorites-panel'));
@@ -1206,11 +1253,11 @@ document.addEventListener('keydown', (event) => {
 
 function updatePageSizeStatus() {
   $('page-size-status').textContent =
-    '每页：全部 ' +
+    L('text0373') +
     pageSizes.all +
-    ' / 命中 ' +
+    L('text0374') +
     pageSizes.hit +
-    ' 行 · 可输入 ' +
+    L('text0375') +
     currentPageLimits.min +
     '–' +
     currentPageLimits.max;
@@ -1218,21 +1265,21 @@ function updatePageSizeStatus() {
 for (const name of ['all', 'hit']) {
   const label = document.createElement('label');
   label.className = 'page-size-label';
-  label.textContent = '每页 ';
+  label.textContent = L('text0376');
   const select = document.createElement('input');
   select.type = 'number';
   select.min = 50;
   select.max = 20000;
   select.step = 1;
   select.id = name + '-size';
-  select.setAttribute('aria-label', name === 'all' ? '全部日志每页行数' : '命中结果每页行数');
+  select.setAttribute('aria-label', name === 'all' ? L('text0377') : L('text0378'));
   select.value = pageSizes[name];
   label.append(select);
   $(name + '-panel')
     .querySelector('.panel-head')
     .append(label);
   select.addEventListener('focus', () => refreshPageLimits().catch(() => {}));
-  select.title = '输入每页行数，按 Enter 或移开焦点应用';
+  select.title = L('text0379');
   select.onkeydown = (event) => {
     if (event.key === 'Enter') select.blur();
   };
@@ -1247,8 +1294,7 @@ for (const name of ['all', 'hit']) {
       updatePageSizeStatus();
       select.min = limits.min;
       select.max = limits.max;
-      select.title =
-        '当前内存估算范围：' + limits.min + '–' + limits.max + ' 行；超过 1000 行使用虚拟单行列表';
+      select.title = L('text0380') + limits.min + '–' + limits.max + L('text0381');
       const oldSize = pageSizes[name],
         newSize = Number(select.value),
         oldPage = views[name].data?.page || 1;
@@ -1264,7 +1310,7 @@ for (const name of ['all', 'hit']) {
       views[name].data = null;
       lastFetchKey = '';
       updatePageSizeStatus();
-      notice('每页行数已更新并保存，仅改变分页显示。');
+      notice(L('text0382'));
       await tick();
     });
 }
@@ -1275,8 +1321,7 @@ let historyCursor = 0,
 const browseHistory = [];
 const historyBar = document.createElement('div');
 historyBar.className = 'history-bar';
-historyBar.innerHTML =
-  '<span>历史定位</span><button id="history-oldest">最早日志</button><input id="history-line" type="number" min="1" placeholder="原始行号" aria-label="定位原始行号"><button id="history-go">定位行</button><button id="history-back" disabled>返回上一处</button><span class="history-separator"></span><button id="match-prev">↑ 上一命中</button><button id="match-next">↓ 下一命中</button><small>点击右侧命中行号，查看完整上下文 · F3 下一命中</small>';
+historyBar.innerHTML = L('text0383');
 document.querySelector('.panels').before(historyBar);
 function clearHistory() {
   browseHistory.length = 0;
@@ -1319,7 +1364,7 @@ async function locateLine(query, remember = true) {
   views.all.data = null;
   lastFetchKey = '';
   $('history-back').disabled = !browseHistory.length;
-  notice('已定位原始行 ' + result.id + '，左侧显示前后上下文；后台采集继续。');
+  notice(L('text0384') + result.id + L('text0385'));
   await tick();
   for (let attempt = 0; attempt < 1200; attempt++) {
     if (token !== navigationToken) return false;
@@ -1333,7 +1378,7 @@ async function locateLine(query, remember = true) {
     if (!ticking) await tick();
     await new Promise((resolve) => setTimeout(resolve, 40));
   }
-  throw Error('定位尚未显示，请重试');
+  throw Error(L('text0386'));
 }
 function revealLocatedLine() {
   if (!locationToReveal) return;
@@ -1393,9 +1438,8 @@ let displayOptions = { layout: 'all', wrap: true, splitRatio: 0.5, stackedRatio:
 const readingTools = document.createElement('div');
 readingTools.className = 'reading-tools control-group';
 readingTools.setAttribute('role', 'group');
-readingTools.setAttribute('aria-label', '日志显示设置');
-readingTools.innerHTML =
-  '<span class="control-group-caption">显示</span><select id="reading-layout" aria-label="日志阅读布局"><option value="split">左右分屏</option><option value="stacked">上下分屏</option><option value="all">仅全部日志</option><option value="hit">仅命中结果</option></select><label><input id="reading-wrap" type="checkbox" checked> 自动换行</label>';
+readingTools.setAttribute('aria-label', L('text0387'));
+readingTools.innerHTML = L('text0388');
 document.querySelector('.workspace-tools>div:last-child').prepend(readingTools);
 readingTools.append($('fullscreen'));
 function applyDisplay(options) {
@@ -1461,14 +1505,14 @@ $('query-level').onchange = () => action(apply);
 for (const name of ['all', 'hit']) {
   const button = document.createElement('button');
   button.id = name + '-export-all';
-  button.textContent = '导出全部页';
+  button.textContent = L('text0389');
   button.onclick = () =>
     action(async () => {
       const buttons = [$('all-export-all'), $('hit-export-all')];
       buttons.forEach((b) => (b.disabled = true));
       try {
         const result = await api['export-all']({ filtered: name === 'hit' });
-        if (result) notice('全部页已导出，共 ' + result.count + ' 行（导出开始时的快照）。');
+        if (result) notice(L('text0390') + result.count + L('text0391'));
       } finally {
         buttons.forEach((b) => (b.disabled = false));
       }
@@ -1477,24 +1521,28 @@ for (const name of ['all', 'hit']) {
 }
 api.onExportProgress((data) =>
   notice(
-    '正在导出 ' + data.written.toLocaleString() + ' / ' + data.total.toLocaleString() + ' 行…',
+    L('text0392') +
+      data.written.toLocaleString() +
+      ' / ' +
+      data.total.toLocaleString() +
+      L('text0393'),
   ),
 );
 
 const discoverButton = document.createElement('button');
 discoverButton.id = 'discover-tools';
-discoverButton.textContent = '自动查找工具';
+discoverButton.textContent = L('text0394');
 headerActions.append(discoverButton);
 discoverButton.onclick = () =>
   action(async () => {
     discoverButton.disabled = true;
     try {
-      notice('正在查找 PATH 和常见 SDK 目录中的 ADB/HDC…');
+      notice(L('text0395'));
       const found = await api['discover-tools']();
-      for (const kind of ['adb', 'hdc']) $(kind).title = found[kind] || '未找到，可手动选择 EXE';
+      for (const kind of ['adb', 'hdc']) $(kind).title = found[kind] || L('text0396');
       notice(
         ['adb', 'hdc']
-          .map((kind) => kind.toUpperCase() + ': ' + (found[kind] || '未找到，请手动指定路径'))
+          .map((kind) => kind.toUpperCase() + ': ' + (found[kind] || L('text0397')))
           .join('；'),
       );
     } finally {
@@ -1522,15 +1570,15 @@ async function refreshPageLimits() {
     input.min = limits.min;
     input.max = limits.max;
     input.title =
-      '当前允许 ' +
+      L('text0398') +
       limits.min +
       '–' +
       limits.max +
-      ' 行（可用内存 ' +
+      L('text0399') +
       limits.freeMiB +
-      ' MiB，页面预算 ' +
+      L('text0400') +
       limits.budgetMiB +
-      ' MiB），大页使用虚拟单行列表';
+      L('text0401');
   }
   return limits;
 }
@@ -1538,8 +1586,8 @@ refreshPageLimits().catch(() => {});
 const shareTools = document.createElement('div');
 shareTools.className = 'favorite-share';
 for (const [type, label] of [
-  ['export', '导出收藏'],
-  ['import', '导入收藏'],
+  ['export', L('text0402')],
+  ['import', L('text0403')],
 ]) {
   const button = document.createElement('button');
   button.id = 'favorite-' + type;
@@ -1553,7 +1601,7 @@ for (const [type, label] of [
         renderFavorites();
       }
       $('favorite-status').textContent =
-        (type === 'import' ? '已导入 ' : '已导出 ') + result.count + ' 条收藏；重名自动保留副本。';
+        (type === 'import' ? L('text0404') : L('text0405')) + result.count + L('text0406');
     });
   shareTools.append(button);
 }
@@ -1561,10 +1609,9 @@ $('favorite-search').before(shareTools);
 const cleanBar = document.createElement('div');
 cleanBar.className = 'clean-bar';
 cleanBar.hidden = true;
-cleanBar.innerHTML =
-  '<strong>清理缓存</strong><select id="clean-panel"><option value="all">全部日志窗口</option><option value="hit">命中结果窗口</option></select><select id="clean-scope"><option value="current">当前页</option><option value="range">页码范围</option><option value="window">整个窗口</option></select><input id="clean-from" type="number" min="1" value="1" aria-label="起始页"><span>至</span><input id="clean-to" type="number" min="1" value="1" aria-label="结束页"><button id="clean-run">清理所选范围</button><button id="clean-close">关闭</button><small>删除对应记录，两窗同步；不修改源文件。</small>';
+cleanBar.innerHTML = L('text0407');
 document.querySelector('.panels').before(cleanBar);
-$('clear').textContent = '清理缓存 ▾';
+$('clear').textContent = L('text0408');
 $('clear').onclick = () => {
   if (cleanBar.hidden || cleanBar.dataset.uxClosing) ux.open(cleanBar);
   else ux.close(cleanBar);
@@ -1590,7 +1637,7 @@ $('clean-run').onclick = () =>
     clearHistory();
     views.all.data = views.hit.data = null;
     lastFetchKey = '';
-    notice('已清理 ' + result.removed + ' 条记录；源文件保持原样。');
+    notice(L('text0409') + result.removed + L('text0410'));
     await tick();
   });
 
@@ -1616,7 +1663,7 @@ function operationState(id, busy) {
 }
 function showQueryState(indexing) {
   if (queryCompletedRevision === revision) indexing = false;
-  $('apply').title = indexing ? '正在查询日志…' : '搜索';
+  $('apply').title = indexing ? L('text0411') : L('text0102');
   $('apply').classList.toggle('query-indexing', indexing);
   $('apply').setAttribute('aria-busy', String(indexing));
   $('hit-panel').setAttribute('aria-busy', String(indexing));
@@ -1678,7 +1725,7 @@ api.onExternalFiles((result) => {
       $(name + '-body').scrollLeft = 0;
     }
     $('all-count').textContent = $('hit-count').textContent = '0';
-    notice('当前项目已清理，日志与标注已清空。');
+    notice(L('text0412'));
   }
   querySubmitting = false;
   queryPending = false;
@@ -1729,8 +1776,8 @@ api.onQueryState((state) => {
   const button = document.createElement('button');
   button.id = 'search-history';
   button.type = 'button';
-  button.title = '历史搜索（最多 50 条）';
-  button.setAttribute('aria-label', '历史搜索');
+  button.title = L('text0413');
+  button.setAttribute('aria-label', L('text0414'));
   button.setAttribute('aria-haspopup', 'menu');
   button.setAttribute('aria-expanded', 'false');
   $('keyword').after(button);
@@ -1750,7 +1797,7 @@ api.onQueryState((state) => {
     menu.replaceChildren();
     if (!rows.length) {
       const empty = document.createElement('span');
-      empty.textContent = '暂无搜索历史';
+      empty.textContent = L('text0415');
       menu.append(empty);
     }
     for (const text of rows) {
@@ -1768,7 +1815,7 @@ api.onQueryState((state) => {
     }
     if (rows.length) {
       const clear = document.createElement('button');
-      clear.textContent = '清空搜索历史';
+      clear.textContent = L('text0416');
       clear.setAttribute('role', 'menuitem');
       clear.className = 'history-clear';
       clear.onclick = () =>
@@ -1820,8 +1867,8 @@ function showRuleMenu(event, rule) {
   const chip = event.currentTarget;
   const rect = chip.getBoundingClientRect();
   for (const [label, key, value] of [
-    [rule.negate ? '包含' : '不包含', 'negate', !rule.negate],
-    [rule.disabled ? '启用条件' : '暂时禁用', 'disabled', !rule.disabled],
+    [rule.negate ? L('text0417') : L('text0418'), 'negate', !rule.negate],
+    [rule.disabled ? L('text0419') : L('text0420'), 'disabled', !rule.disabled],
   ]) {
     const button = document.createElement('button');
     button.textContent = label;
@@ -1839,7 +1886,7 @@ function showRuleMenu(event, rule) {
     ruleMenu.append(button);
   }
   const edit = document.createElement('button');
-  edit.textContent = '修改';
+  edit.textContent = L('text0421');
   edit.setAttribute('role', 'menuitem');
   edit.onclick = () => {
     ruleMenu.hidden = true;
@@ -1889,7 +1936,7 @@ function showRuleMenu(event, rule) {
   const color = document.createElement('input');
   color.type = 'color';
   color.value = rule.color;
-  color.setAttribute('aria-label', '条件颜色');
+  color.setAttribute('aria-label', L('text0422'));
   color.onchange = () => {
     rule.color = color.value;
     ruleMenu.hidden = true;
@@ -2048,7 +2095,7 @@ window.addEventListener('resize', () => (ruleMenu.hidden = true));
     button.id = name + '-switch-view';
     button.type = 'button';
     button.className = 'switch-log-view';
-    button.title = '切换全部日志 / 命中结果';
+    button.title = L('text0423');
     button.setAttribute('aria-label', button.title);
     button.innerHTML =
       '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-3-3m3 3-3 3M19 16H5l3-3m-3 3 3 3"/></svg>';

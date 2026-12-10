@@ -1,16 +1,18 @@
-// 中文说明：统一条件模型、包含/排除及 AND/OR 匹配规则，同时提供实时日志分行器。
+const L = require('./i18n.cjs').t;
+// 统一条件模型、包含/排除及 AND/OR 匹配规则，同时提供实时日志分行器。
 // Query semantics: PID and level AND (enabled predicates combined by AND/OR).
 // Each predicate applies case/regex/whole-word matching, then optional negation.
 const MAX_LINE = 16384;
 function normalizeRules(rules) {
-  if (!Array.isArray(rules) || rules.length > 20) throw Error('最多支持 20 个关键词');
+  if (!Array.isArray(rules) || rules.length > 30) throw Error(L('text0123'));
   return rules
     .filter((r) => r && typeof r.text === 'string' && r.text.trim())
     .map((r) => ({
       text: r.text.trim().slice(0, 200),
+      ...(['all', 'any'].includes(r.join) ? { join: r.join } : {}),
       negate: !!r.negate,
       disabled: !!r.disabled,
-      color: /^#[0-9a-f]{6}$/i.test(r.color) ? r.color : '#5eead4',
+      color: /^#[0-9a-f]{6}$/i.test(r.color) ? r.color : '#ff0000',
     }));
 }
 function matches(text, rules, mode, sensitive, options = {}) {
@@ -32,7 +34,13 @@ function matches(text, rules, mode, sensitive, options = {}) {
         ? pattern(r.text, sensitive).matcher(text).find()
         : value.includes(sensitive ? r.text : r.text.toLowerCase());
   const test = (r) => (r.negate ? !positive(r) : positive(r));
-  return mode === 'all' ? rules.every(test) : rules.some(test);
+  // 每个条件的连接符连接此前的整体结果，严格从左到右，不使用 SQL 运算符优先级。
+  let result = test(rules[0]);
+  for (const rule of rules.slice(1)) {
+    const hit = test(rule);
+    result = (rule.join || mode) === 'all' ? result && hit : result || hit;
+  }
+  return result;
 }
 class LineDecoder {
   constructor(onLine) {
@@ -47,7 +55,7 @@ class LineDecoder {
       this.rest += part.slice(0, Math.max(0, room));
       if (part.length > room) this.truncated = true;
       if (end) {
-        this.onLine(this.rest.replace(/[\r\n]+$/, '') + (this.truncated ? ' …[单行已截断]' : ''));
+        this.onLine(this.rest.replace(/[\r\n]+$/, '') + (this.truncated ? L('text0124') : ''));
         this.rest = '';
         this.truncated = false;
       }
@@ -55,7 +63,7 @@ class LineDecoder {
   }
   flush() {
     if (this.rest) {
-      this.onLine(this.rest + (this.truncated ? ' …[单行已截断]' : ''));
+      this.onLine(this.rest + (this.truncated ? L('text0124') : ''));
       this.rest = '';
       this.truncated = false;
     }
@@ -81,14 +89,26 @@ function compileMatcher(rules, mode, sensitive, options = {}) {
     return (text) => matches(text, rules, mode, sensitive, options);
   if (!rules.length) return () => false;
   const terms = rules.map((r) => (sensitive ? r.text : r.text.toLowerCase()));
+  const joins = rules.slice(1).map((r) => r.join || mode);
+  const uniform = joins.every((join) => join === (joins[0] || mode));
+  const uniformMode = joins[0] || mode;
   return (text) => {
     const value = sensitive ? text : text.toLowerCase();
+    // 同类条件继续使用短路快路径；混合条件只在必要时检查下一关键词。
+    if (!uniform) {
+      let result = value.includes(terms[0]);
+      for (let i = 1; i < terms.length; i++) {
+        if (joins[i - 1] === 'all') result = result && value.includes(terms[i]);
+        else result = result || value.includes(terms[i]);
+      }
+      return result;
+    }
     for (const term of terms) {
       const found = value.includes(term);
-      if (mode === 'all' && !found) return false;
-      if (mode !== 'all' && found) return true;
+      if (uniformMode === 'all' && !found) return false;
+      if (uniformMode !== 'all' && found) return true;
     }
-    return mode === 'all';
+    return uniformMode === 'all';
   };
 }
 module.exports.compileMatcher = compileMatcher;

@@ -1,4 +1,4 @@
-# 中文说明：统一代码检出换行符，避免 Windows runner 自动转 CRLF 导致格式检查误报。
+# 统一代码检出换行符，避免 Windows runner 自动转 CRLF 导致格式检查误报。
 * text=auto
 *.js text eol=lf
 *.cjs text eol=lf
@@ -14,3 +14,6 @@
 *.png binary
 *.ico binary
 *.exe binary
+
+*.cpp text eol=lf
+*.cs text eol=lf

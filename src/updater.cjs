@@ -1,13 +1,14 @@
-// 中文说明：检查 GitHub 版本、下载与取消、校验完整性及每日提醒节流。
+const L = require('./i18n.cjs').t;
+// 检查 GitHub 版本、下载与取消、校验完整性及每日提醒节流。
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const REPO = 'https://github.com/RosesJack/LogCatch';
 function versionParts(value) {
   const match = String(value).match(/^v?(\d+)\.(\d+)\.(\d+)$/);
-  if (!match) throw Error('无效的正式版本号');
+  if (!match) throw Error(L('text0463'));
   const parts = match.slice(1).map(Number);
-  if (parts.some((n) => !Number.isSafeInteger(n))) throw Error('版本号过大');
+  if (parts.some((n) => !Number.isSafeInteger(n))) throw Error(L('text0464'));
   return parts;
 }
 function newer(a, b) {
@@ -96,7 +97,7 @@ class Updater {
       );
       if (!response.ok) throw Error('HTTP ' + response.status);
       const release = await response.json();
-      if (release.draft || release.prerelease) throw Error('不是正式发布版本');
+      if (release.draft || release.prerelease) throw Error(L('text0465'));
       const latest = versionParts(release.tag_name).join('.');
       const name =
           this.channel === 'installer'
@@ -121,16 +122,14 @@ class Updater {
       return this.emit({
         status: 'error',
         error:
-          '暂时无法检查更新，请检查网络后重试。' +
-          (error.message.startsWith('HTTP ') ? '（' + error.message + '）' : ''),
+          L('text0466') + (error.message.startsWith('HTTP ') ? '（' + error.message + '）' : ''),
       });
     }
   }
   async download(destination) {
-    if (this.downloading) throw Error('更新包正在下载');
+    if (this.downloading) throw Error(L('text0174'));
     const info = { ...this.state };
-    if (!info.available || !info.downloadUrl || !info.sha256)
-      throw Error('没有可校验的更新包，请打开发布页面下载');
+    if (!info.available || !info.downloadUrl || !info.sha256) throw Error(L('text0467'));
     this.downloading = true;
     const temp = destination + '.' + crypto.randomUUID() + '.partial';
     this.controller = new AbortController();
@@ -145,15 +144,14 @@ class Updater {
       const response = await this.fetch(info.downloadUrl, {
         signal: AbortSignal.any([this.controller.signal, AbortSignal.timeout(15 * 60 * 1000)]),
       });
-      if (!response.ok) throw Error('下载失败 HTTP ' + response.status);
+      if (!response.ok) throw Error(L('text0468') + response.status);
       output = await fs.promises.open(temp, 'wx');
       const hash = crypto.createHash('sha256');
       let received = 0,
         last = 0;
       for await (const chunk of response.body) {
         received += chunk.length;
-        if (received > info.size || received > 2 * 1024 * 1024 * 1024)
-          throw Error('更新包大小不符');
+        if (received > info.size || received > 2 * 1024 * 1024 * 1024) throw Error(L('text0469'));
         hash.update(chunk);
         await output.writeFile(chunk);
         if (Date.now() - last > 150) {
@@ -165,7 +163,7 @@ class Updater {
         }
       }
       if (received !== info.size || hash.digest('hex').toLowerCase() !== info.sha256.toLowerCase())
-        throw Error('更新包完整性校验失败，请重试');
+        throw Error(L('text0470'));
       await output.close();
       output = null;
       await fs.promises.rename(temp, destination);
@@ -193,7 +191,7 @@ class Updater {
   }
   async verifiedDownload() {
     if (!this.downloaded || (await hashFile(this.downloaded.file)) !== this.downloaded.sha256)
-      throw Error('更新包已改变或不存在，请重新下载');
+      throw Error(L('text0471'));
     return this.downloaded.file;
   }
   cancel() {

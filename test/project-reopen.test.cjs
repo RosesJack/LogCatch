@@ -1,4 +1,4 @@
-// 中文说明：回归验证：验证 project-reopen.test 对应功能的正常流程、状态同步及边界情况。
+// 回归验证：验证 project-reopen.test 对应功能的正常流程、状态同步及边界情况。
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {ProjectCache}=require('../src/project-cache.cjs');
 test('closed projects reopen with original identity, files and annotations',()=>{

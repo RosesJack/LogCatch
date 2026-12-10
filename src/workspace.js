@@ -1,6 +1,6 @@
-// 中文说明：主题配置、选中文字追加条件及独立页内查找；页内查找从可见位置附近开始。
+// 主题配置、选中文字追加条件及独立页内查找；页内查找从可见位置附近开始。
 (() => {
-  // 中文说明：二级菜单独立挂载到 body，避免一级菜单的滚动、边框和动画造成裁剪。
+  // 二级菜单独立挂载到 body，避免一级菜单的滚动、边框和动画造成裁剪。
   const colorMenu = document.createElement('div');
   colorMenu.className = 'selection-color-menu';
   colorMenu.setAttribute('role', 'menu');
@@ -26,9 +26,9 @@
   window.appendSelectionSearch = (menu, text) => {
     hideColors();
     for (const [label, mode] of [
-      ['用选中文本搜索', 'replace'],
-      ['追加为 AND 条件', 'all'],
-      ['追加为 OR 条件', 'any'],
+      [L('text0495'), 'replace'],
+      [L('text0496'), 'all'],
+      [L('text0497'), 'any'],
     ]) {
       const button = document.createElement('button');
       button.className = 'selection-search-action';
@@ -57,8 +57,13 @@
                   : char,
               )
               .join('');
-          if (value.length > 200 || rules.length >= 20) throw Error('关键词长度或数量超过上限');
-          rules.push({ text: value, color: selectedColor });
+          if (value.length > 200 || rules.length >= 30) throw Error(L('text0498'));
+          rules = rules.map((r) => ({ ...r, join: r.join || $('mode').value }));
+          rules.push({
+            text: value,
+            color: selectedColor,
+            join: mode === 'replace' ? $('mode').value : mode,
+          });
           await api['search-history']({ text }).then(window.updateSearchHistory);
           if (mode !== 'replace') $('mode').value = mode;
           $('keyword').value = '';
@@ -89,7 +94,7 @@
           swatch.type = 'button';
           swatch.className = 'selection-swatch';
           swatch.style.setProperty('--swatch', color);
-          swatch.setAttribute('aria-label', '使用颜色 ' + color);
+          swatch.setAttribute('aria-label', L('text0499') + color);
           swatch.title = color;
           swatch.onclick = () => execute(color);
           colorMenu.append(swatch);
@@ -97,13 +102,13 @@
         const custom = document.createElement('input');
         custom.type = 'color';
         custom.value = $('color').value;
-        custom.setAttribute('aria-label', '自定义条件颜色');
+        custom.setAttribute('aria-label', L('text0500'));
         const customLabel = document.createElement('label');
-        customLabel.textContent = '自定义 ';
+        customLabel.textContent = L('text0501');
         customLabel.append(custom);
         colorMenu.append(customLabel);
         const use = document.createElement('button');
-        use.textContent = '使用此颜色';
+        use.textContent = L('text0502');
         use.onclick = () => execute(custom.value);
         colorMenu.append(use);
         colorMenu.hidden = false;
@@ -135,27 +140,26 @@
   };
   const themeButton = document.createElement('button');
   themeButton.id = 'theme-toggle';
-  themeButton.textContent = '主题';
+  themeButton.textContent = L('text0268');
   readingTools.append(themeButton);
   const panel = document.createElement('section');
   panel.className = 'theme-panel';
   panel.id = 'theme-panel';
   panel.hidden = true;
-  panel.innerHTML =
-    '<div class="about-head"><strong>字体与主题</strong><button id="theme-close">×</button></div><label>界面字号 <input id="theme-uiSize" type="number" min="10" max="22" value="13"> px</label><label>界面字体 <select id="theme-uiFont"><option>Segoe UI</option><option>Microsoft YaHei</option><option>Consolas</option><option>Cascadia Mono</option><option>monospace</option></select></label><label>日志字号 <input id="theme-size" type="number" min="10" max="28" value="12"> px</label><label>日志字体 <select id="theme-font"><option>Consolas</option><option>Cascadia Mono</option><option>Microsoft YaHei</option><option>Segoe UI</option><option>monospace</option></select></label><label>配色 <select id="theme-preset"><option value="dark">深色</option><option value="light">浅色</option><option value="midnight">午夜蓝</option></select></label><label>日志背景 <input id="theme-background" type="color" value="#0e151f"></label><p>界面字体用于工具栏、弹框和状态栏等；日志字体独立设置。设置自动保存。</p><button id="theme-reset">重置为默认主题</button><div id="theme-status" role="status"></div>';
+  panel.innerHTML = L('text0503');
   document.body.append(panel);
   const sharing = document.createElement('div');
   sharing.className = 'theme-share';
   for (const type of ['export', 'import']) {
     const button = document.createElement('button');
     button.id = 'theme-' + type;
-    button.textContent = type === 'export' ? '导出主题' : '导入主题';
+    button.textContent = type === 'export' ? L('text0504') : L('text0505');
     button.onclick = () =>
       action(async () => {
         const result = await api['theme-share']({ type });
         if (result && type === 'import') applyTheme(result);
         if (result)
-          $('theme-status').textContent = type === 'export' ? '主题已导出' : '主题已导入并保存';
+          $('theme-status').textContent = type === 'export' ? L('text0506') : L('text0507');
       });
     sharing.append(button);
   }
@@ -163,8 +167,7 @@
   const severityLevels = ['V', 'D', 'I', 'W', 'E', 'F'];
   const colorGroup = document.createElement('fieldset');
   colorGroup.className = 'level-colors';
-  colorGroup.innerHTML =
-    '<legend>日志级别颜色</legend><div class="level-color-grid"></div><button id="theme-level-reset" type="button">重置级别颜色</button><small>默认配色随背景明暗适配；自定义后保持所选颜色。</small>';
+  colorGroup.innerHTML = L('text0508');
   panel.querySelector('p').before(colorGroup);
   for (const [index, level] of severityLevels.entries()) {
     const label = document.createElement('label');
@@ -173,7 +176,7 @@
     const input = document.createElement('input');
     input.type = 'color';
     input.id = 'theme-level-' + level;
-    input.setAttribute('aria-label', level + ' 级别颜色');
+    input.setAttribute('aria-label', level + L('text0509'));
     input.onchange = () => {
       theme = { ...theme, levelColors: { ...theme.levelColors, [level]: input.value } };
       saveTheme();
@@ -184,7 +187,7 @@
   $('theme-level-reset').onclick = async () => {
     try {
       applyTheme(await api.theme({ ...theme, levelColors: {} }));
-      $('theme-status').textContent = '已恢复默认级别颜色并保存';
+      $('theme-status').textContent = L('text0510');
     } catch (error) {
       $('theme-status').textContent = error.message;
     }
@@ -246,11 +249,11 @@
         background: $('theme-background').value,
       };
       if (!Number.isInteger(data.uiSize) || data.uiSize < 10 || data.uiSize > 22)
-        throw Error('界面字号范围 10–22 px');
+        throw Error(L('text0511'));
       if (!Number.isInteger(data.size) || data.size < 10 || data.size > 28)
-        throw Error('字号范围 10–28 px');
+        throw Error(L('text0512'));
       applyTheme(await api.theme(data));
-      $('theme-status').textContent = '已保存';
+      $('theme-status').textContent = L('text0436');
     } catch (error) {
       $('theme-status').textContent = error.message;
     }
@@ -261,7 +264,7 @@
   $('theme-reset').onclick = async () => {
     try {
       applyTheme(await api.theme({}));
-      $('theme-status').textContent = '已恢复默认主题并保存';
+      $('theme-status').textContent = L('text0513');
     } catch (error) {
       $('theme-status').textContent = error.message;
     }
@@ -269,7 +272,7 @@
   for (const key of ['size', 'font', 'uiSize', 'uiFont', 'background'])
     $('theme-' + key).onchange = saveTheme;
   $('theme-preset').onchange = () => {
-    $('theme-background').value = { dark: '#0e151f', light: '#f6f8fb', midnight: '#0b1730' }[
+    $('theme-background').value = { dark: '#0e151f', light: '#ffffff', midnight: '#0b1730' }[
       $('theme-preset').value
     ];
     saveTheme();
@@ -332,33 +335,67 @@
   function release(name) {
     const state = finds[name];
     state.token = (state.token || 0) + 1;
+    api['find-cancel']({ channel: name }).catch(() => {});
+    $(name + '-find-count').classList.remove('find-busy');
+    $(name + '-body').removeAttribute('aria-busy');
     state.pinned = false;
     state.byId = null;
     state.matches = [];
     state.index = -1;
     for (const content of $(name + '-body').querySelectorAll('.log-text')) clearMarks(content);
-    $(name + '-find-count').textContent = '当前页查找';
+    $(name + '-find-count').textContent = L('text0514');
   }
-  async function runFind(name) {
+  const carets = { all: null, hit: null };
+  let caretVersion = 0;
+  document.addEventListener('selectionchange', () => {
+    const selection = getSelection();
+    const element = selection?.anchorNode?.parentElement;
+    const row = element?.closest('.log-row');
+    const panel = element?.closest('.log-body');
+    if (!row || !panel) return;
+    const name = panel.id === 'hit-body' ? 'hit' : 'all';
+    const content = row.querySelector('.log-text');
+    if (!content?.contains(selection.anchorNode)) return;
+    const range = document.createRange();
+    range.selectNodeContents(content);
+    range.setEnd(selection.anchorNode, selection.anchorOffset);
+    carets[name] = {
+      id: Number(row.dataset.id),
+      offset: range.toString().length,
+      version: ++caretVersion,
+    };
+  });
+  async function runFind(name, direction = 1, advance = false) {
     const state = finds[name],
       query = $(name + '-find-query').value;
     if (!query) {
       release(name);
-      lastFetchKey = '';
-      scheduleRefresh();
+      api['find-cancel']({ channel: name });
       return;
     }
     const token = (state.token = (state.token || 0) + 1);
     state.pinned = true;
-    state.matches = [];
-    state.index = -1;
-    state.byId = null;
-    state.snapshot = views[name].data;
-    $(name + '-find-count').textContent = '查找中…';
+    const body = $(name + '-body'),
+      bounds = body.getBoundingClientRect();
+    const visible = [...body.querySelectorAll('.log-row')].find(
+      (row) => row.getBoundingClientRect().bottom >= bounds.top,
+    );
+    const anchor =
+      advance && state.current && state.caretVersion === carets[name]?.version
+        ? { id: state.current.id, offset: direction > 0 ? state.current.end : state.current.start }
+        : carets[name] || { id: Number(visible?.dataset.id || 0), offset: 0 };
+    $(name + '-find-count').textContent = L('text0515');
+    body.setAttribute('aria-busy', 'true');
+    $(name + '-find-count').classList.add('find-busy');
+    state.caretVersion = carets[name]?.version;
     try {
-      const result = await api['find-page']({
-        rows: (state.snapshot?.rows || []).map(({ id, text }) => ({ id, text })),
+      const result = await api['find-global']({
+        channel: name,
+        filtered: name === 'hit',
         query,
+        anchor: anchor.id,
+        offset: anchor.offset,
+        direction,
         options: {
           regex: $(name + '-find-regex').checked,
           sensitive: $(name + '-find-case').checked,
@@ -366,65 +403,78 @@
         },
       });
       if (token !== state.token) return;
-      state.matches = result.matches;
-      state.index = -1;
-      state.byId = new Map();
-      for (let i = 0; i < result.matches.length; i++) {
-        const range = { ...result.matches[i], index: i };
-        if (!state.byId.has(range.id)) state.byId.set(range.id, []);
-        state.byId.get(range.id).push(range);
-      }
-      state.truncated = result.truncated;
-      const body = $(name + '-body'),
-        bounds = body.getBoundingClientRect(),
-        visible = [...body.querySelectorAll('.log-row')].find(
-          (row) => row.getBoundingClientRect().bottom >= bounds.top,
-        );
-      const anchor = Number(visible?.dataset.id || 0);
-      // Start near the visible row rather than jumping back to the first page match.
-      const nearest = state.matches.reduce(
-        (best, match, index, rows) =>
-          best < 0 || Math.abs(match.id - anchor) < Math.abs(rows[best].id - anchor) ? index : best,
-        -1,
-      );
-      state.index = (nearest < 0 ? 0 : nearest) - 1;
-      moveFind(name, 1);
-    } catch (error) {
-      if (token === state.token) {
+      if (!result.match) {
+        state.matches = [];
         state.byId = null;
-        $(name + '-find-count').textContent = error.message;
+        $(name + '-find-count').textContent = result.whitespaceMismatch
+          ? L('findSpacingMismatch')
+          : L('text0516');
+        $(name + '-find-count').title = result.whitespaceMismatch
+          ? L('findSpacingHint')
+          : L('findAcrossPagesHint');
         refreshFindDecorations();
+        return;
+      }
+      const match = result.match;
+      state.current = match;
+      const filtered = name === 'hit';
+      let page;
+      // 查询重建时排名可能继续变化，必须确认目标实际位于返回页才完成定位。
+      for (;;) {
+        const located = await api.locate({ line: match.id, filtered });
+        if (token !== state.token) return;
+        if (result.revision !== located.revision) throw Error(L('text0248'));
+        page = await api.page({ page: located.page, filtered });
+        if (token !== state.token) return;
+        if (page.revision !== result.revision) throw Error(L('text0248'));
+        if (page.rows.some((row) => row.id === match.id)) break;
+        const stats = await api.stats();
+        if (!stats.indexing) throw Error(L('text0386'));
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      views[name].page = page.page;
+      $(name + '-follow').checked = false;
+      state.byId = new Map([[match.id, [{ ...match, index: 0 }]]]);
+      state.matches = [match];
+      state.index = 0;
+      sizeGeneration++;
+      window.resetContinuousPages?.();
+      renderView(name, page, true);
+      const targetBody = $(name + '-body');
+      if (targetBody.classList.contains('virtual-page')) {
+        targetBody.scrollTop = Math.max(
+          0,
+          page.rows.findIndex((row) => row.id === match.id) * logRowHeight() -
+            targetBody.clientHeight / 2,
+        );
+        renderView(name, page, true);
+      }
+      refreshFindDecorations();
+      targetBody
+        .querySelector('[data-find-index="0"]')
+        ?.scrollIntoView({ block: 'center', inline: 'nearest' });
+      $(name + '-find-count').textContent = L('text0517');
+      $(name + '-find-count').title = L('findAcrossPagesHint');
+    } catch (error) {
+      if (token === state.token) $(name + '-find-count').textContent = error.message;
+    } finally {
+      if (token === state.token) {
+        body.removeAttribute('aria-busy');
+        $(name + '-find-count').classList.remove('find-busy');
       }
     }
   }
   function moveFind(name, direction) {
-    const state = finds[name],
-      matches = state.matches || [];
-    if (!matches.length) {
-      $(name + '-find-count').textContent = '0 个匹配';
-      refreshFindDecorations();
-      return;
-    }
-    state.index = (state.index + direction + matches.length) % matches.length;
-    const match = matches[state.index],
-      body = $(name + '-body');
-    if (body.classList.contains('virtual-page')) {
-      const index = views[name].data.rows.findIndex((row) => row.id === match.id);
-      body.scrollTop = Math.max(0, index * logRowHeight() - body.clientHeight / 2);
-      renderView(name, views[name].data, true);
-    }
-    refreshFindDecorations();
-    const mark = body.querySelector('[data-find-index="' + state.index + '"]');
-    if (mark) mark.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
-    $(name + '-find-count').textContent =
-      state.index +
-      1 +
-      ' / ' +
-      matches.length +
-      (state.truncated ? '（前 10000 个）' : '') +
-      ' · 本窗口已固定';
+    runFind(name, direction, true);
   }
   for (const name of ['all', 'hit']) {
+    const logBody = $(name + '-body');
+    logBody.contentEditable = logBody.querySelector('.log-text') ? 'true' : 'false';
+    logBody.spellcheck = false;
+    logBody.setAttribute('aria-readonly', 'true');
+    logBody.addEventListener('beforeinput', (event) => event.preventDefault());
+    logBody.addEventListener('paste', (event) => event.preventDefault());
+    logBody.addEventListener('drop', (event) => event.preventDefault());
     const state = finds[name],
       bar = document.createElement('div');
     bar.className = 'page-find';
@@ -433,28 +483,34 @@
     bar.innerHTML =
       '<input id="' +
       name +
-      '-find-query" placeholder="在本窗口当前页查找" maxlength="200"><label><input id="' +
+      L('text0518') +
       name +
-      '-find-regex" type="checkbox">正则</label><label><input id="' +
+      L('text0519') +
       name +
       '-find-case" type="checkbox">Aa</label><select id="' +
       name +
-      '-find-scope"><option value="contains">包含</option><option value="word">整词</option><option value="line">整行匹配</option></select><button id="' +
+      L('text0520') +
       name +
-      '-find-prev" title="上一个">↑</button><button id="' +
+      L('text0521') +
       name +
-      '-find-next" title="下一个">↓</button><button id="' +
+      L('text0522') +
       name +
       '-find-close">×</button><span id="' +
       name +
-      '-find-count">当前页查找</span>';
+      L('text0523');
     $(name + '-panel')
       .querySelector('.column-head')
       .before(bar);
+    const searchButton = document.createElement('button');
+    searchButton.id = name + '-find-search';
+    searchButton.type = 'button';
+    searchButton.className = 'page-find-search';
+    searchButton.onclick = () => runFind(name);
+    $(name + '-find-query').after(searchButton);
     const button = document.createElement('button');
     button.className = 'find-toggle';
     button.id = name + '-find-toggle';
-    button.textContent = '页内查找';
+    button.textContent = L('text0524');
     $(name + '-panel')
       .querySelector('.panel-head>div')
       .append(button);
@@ -475,28 +531,28 @@
       lastFetchKey = '';
       scheduleRefresh();
     };
-    let timer;
-    $(name + '-find-query').oninput = () => {
-      state.token = (state.token || 0) + 1;
-      state.matches = [];
-      state.byId = null;
-      clearTimeout(timer);
-      timer = setTimeout(() => runFind(name), 220);
+    $(name + '-find-query').title = L('findAcrossPagesHint');
+    // 编辑仅取消旧任务并清除过期结果，Enter/放大镜等明确动作才提交查找。
+    const invalidateFind = () => {
+      release(name);
+      if ($(name + '-find-query').value) $(name + '-find-count').textContent = L('findReady');
+      $(name + '-find-count').title = L('findAcrossPagesHint');
     };
+    $(name + '-find-query').oninput = invalidateFind;
     $(name + '-find-query').onkeydown = (event) => {
-      if (event.key === 'Enter') {
-        clearTimeout(timer);
+      if (event.key === 'Enter' && !event.isComposing) {
+        event.preventDefault();
         if (state.matches?.length) moveFind(name, event.shiftKey ? -1 : 1);
         else runFind(name);
       }
       if (event.key === 'Escape') $(name + '-find-close').click();
     };
     for (const suffix of ['regex', 'case', 'scope'])
-      $(name + '-find-' + suffix).onchange = () => runFind(name);
+      $(name + '-find-' + suffix).onchange = invalidateFind;
     $(name + '-find-next').onclick = () =>
       state.matches?.length ? moveFind(name, 1) : runFind(name);
     $(name + '-find-prev').onclick = () =>
-      state.matches?.length ? moveFind(name, -1) : runFind(name);
+      state.matches?.length ? moveFind(name, -1) : runFind(name, -1);
   }
   window.releaseLocalFind = () => {
     release('all');

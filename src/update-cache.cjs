@@ -1,16 +1,17 @@
-// 中文说明：安装更新包缓存、校验及新版启动后的安全清理。
+const L = require('./i18n.cjs').t;
+// 安装更新包缓存、校验及新版启动后的安全清理。
 const fs = require('node:fs'),
   path = require('node:path');
 const { hashFile, newer } = require('./updater.cjs');
 function destination(dataDir, name) {
-  if (!/^LogCatch-Setup-\d+\.\d+\.\d+\.exe$/.test(name)) throw Error('无效安装包名称');
+  if (!/^LogCatch-Setup-\d+\.\d+\.\d+\.exe$/.test(name)) throw Error(L('text0461'));
   const root = path.join(dataDir, 'updates');
   fs.mkdirSync(root, { recursive: true });
   return path.join(root, name);
 }
 function pending(dataDir, download) {
   const file = destination(dataDir, path.basename(download.file));
-  if (path.resolve(file) !== path.resolve(download.file)) throw Error('安装包不在更新缓存目录');
+  if (path.resolve(file) !== path.resolve(download.file)) throw Error(L('text0462'));
   fs.writeFileSync(
     path.join(dataDir, 'updates', 'pending-install.json'),
     JSON.stringify({

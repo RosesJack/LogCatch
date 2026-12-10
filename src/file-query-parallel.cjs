@@ -1,4 +1,5 @@
-// 中文说明：多文件并行查询协调器：限制工作线程数，汇总进度并统一写入命中索引。
+const L = require('./i18n.cjs').t;
+// 多文件并行查询协调器：限制工作线程数，汇总进度并统一写入命中索引。
 const { Worker } = require('node:worker_threads'),
   os = require('node:os');
 async function scan(index, options, generation) {
@@ -20,7 +21,7 @@ async function scan(index, options, generation) {
       const task = tasks[cursor++];
       await new Promise((resolve, reject) => {
         const worker = new Worker(require.resolve('./file-query-worker.cjs'), {
-          workerData: { ...task, options },
+          workerData: { ...task, options, language: require('./i18n.cjs').language() },
         });
         workers.add(worker);
         let done = false;
@@ -73,7 +74,7 @@ async function scan(index, options, generation) {
           workers.delete(worker);
           if (!done) {
             if (generation !== index.generation) resolve();
-            else reject(Error('查询线程提前退出：' + code));
+            else reject(Error(L('text0146') + code));
           }
         });
       });
@@ -84,7 +85,7 @@ async function scan(index, options, generation) {
       Array.from({ length: Math.min(2, tasks.length, os.availableParallelism?.() || 2) }, run),
     );
     if (generation !== index.generation) return;
-    if (index.queryProcessed !== index.total) throw Error('源文件行数已变化，请重新打开');
+    if (index.queryProcessed !== index.total) throw Error(L('text0147'));
     index.indexing = false;
     await require('./file-cache.cjs').save(index, generation);
     index.onStateChange?.();

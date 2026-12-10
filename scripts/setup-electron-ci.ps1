@@ -1,4 +1,4 @@
-# 中文说明：CI 显式下载并校验 Electron，避免首次启动界面测试时隐式下载且长时间无输出。
+# CI 显式下载并校验 Electron，避免首次启动界面测试时隐式下载且长时间无输出。
 $ErrorActionPreference = 'Stop'
 $runtimeDir = Join-Path $PSScriptRoot '../node_modules/electron/dist'
 $pathFile = Join-Path $PSScriptRoot '../node_modules/electron/path.txt'

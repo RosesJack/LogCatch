@@ -1,4 +1,5 @@
-// 中文说明：后台检查标注对应的日志行是否存在，并更新可解析的上下文。
+const L = require('./i18n.cjs').t;
+// 后台检查标注对应的日志行是否存在，并更新可解析的上下文。
 async function checkNotes({
   db,
   files,
@@ -20,7 +21,7 @@ async function checkNotes({
       : 'SELECT id,text FROM logs WHERE id=?',
   );
   for (let i = 0; i < entries.length; i++) {
-    if (currentRevision() !== revision) throw Error('日志源已改变');
+    if (currentRevision() !== revision) throw Error(L('text0246'));
     const [key, context] = entries[i];
     if (!context) {
       if (includeUnknown) unknown.add(key);
@@ -41,7 +42,7 @@ async function checkNotes({
   if (unknown.size) {
     let cursor = 0;
     for (;;) {
-      if (currentRevision() !== revision) throw Error('日志源已改变');
+      if (currentRevision() !== revision) throw Error(L('text0246'));
       const rows = db
         .prepare(`SELECT * FROM ${fileMode ? 'lines' : 'logs'} WHERE id>? ORDER BY id LIMIT 500`)
         .all(cursor);

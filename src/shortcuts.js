@@ -1,9 +1,9 @@
-// 中文说明：可配置快捷键：命令目录、录入、冲突检查、持久化和默认绑定。
+// 可配置快捷键：命令目录、录入、冲突检查、持久化和默认绑定。
 (() => {
   const commands = [
     {
       id: 'switch-log-view',
-      label: '交替切换日志窗口',
+      label: L('text0429'),
       run: () => $(displayOptions.layout === 'hit' ? 'hit-switch-view' : 'all-switch-view').click(),
     },
   ];
@@ -96,7 +96,7 @@
   }
   commands.push({
     id: 'focus-search',
-    label: '聚焦关键词输入框',
+    label: L('text0430'),
     run: () => {
       $('keyword').focus();
       $('keyword').select();
@@ -108,12 +108,11 @@
   const overlay = document.createElement('div');
   overlay.className = 'shortcut-overlay';
   overlay.hidden = true;
-  overlay.innerHTML =
-    '<section class="shortcut-dialog" role="dialog" aria-modal="true" aria-label="快捷键设置"><div class="shortcut-heading"><strong>快捷键设置</strong><button id="shortcut-close" aria-label="关闭快捷键设置">×</button></div><input id="shortcut-search" placeholder="搜索功能"><p>点击按键栏后按组合键；Delete 清除。支持 Ctrl、Alt、Shift 或功能键。设置自动保存。</p><div id="shortcut-list"></div><div id="shortcut-status" role="status"></div><button id="shortcut-reset">恢复默认快捷键</button></section>';
+  overlay.innerHTML = L('text0431');
   document.body.append(overlay);
   const entry = document.createElement('button');
   entry.id = 'shortcut-settings';
-  entry.textContent = '快捷键设置';
+  entry.textContent = L('text0432');
   entry.setAttribute('role', 'menuitem');
   const about = document.querySelector('.compact-menu [data-target="about-toggle"]');
   about.before(entry);
@@ -145,11 +144,11 @@
       text.textContent = command.label;
       input.readOnly = true;
       input.value = bindings[command.id] || '';
-      input.placeholder = '未设置';
-      input.setAttribute('aria-label', command.label + ' 快捷键');
+      input.placeholder = L('text0433');
+      input.setAttribute('aria-label', command.label + L('text0434'));
       input.onfocus = () => {
         recording = command.id;
-        input.placeholder = '按下快捷键';
+        input.placeholder = L('text0435');
       };
       input.onblur = () => {
         if (recording === command.id) recording = null;
@@ -176,7 +175,7 @@
     try {
       await api.shortcuts({ bindings: next });
       bindings = next;
-      $('shortcut-status').textContent = '已保存';
+      $('shortcut-status').textContent = L('text0436');
       render();
     } catch (error) {
       $('shortcut-status').textContent = error.message;
@@ -204,12 +203,12 @@
           return;
         }
         if (!e.ctrlKey && !e.altKey && !e.metaKey && !/^F\d{1,2}$/.test(e.key)) {
-          $('shortcut-status').textContent = '请使用 Ctrl / Alt 组合键或功能键';
+          $('shortcut-status').textContent = L('text0437');
           return;
         }
         const conflict = commands.find((c) => c.id !== id && bindings[c.id] === combo);
         if (conflict) {
-          $('shortcut-status').textContent = '与「' + conflict.label + '」冲突';
+          $('shortcut-status').textContent = L('text0438') + conflict.label + L('text0439');
           return;
         }
         save({ ...bindings, [id]: combo });

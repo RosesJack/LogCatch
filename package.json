@@ -1,6 +1,6 @@
 {
   "name": "logcatch",
-  "version": "1.18.8",
+  "version": "1.18.10",
   "description": "Android & HarmonyOS NEXT live log workbench",
   "main": "src/main.cjs",
   "author": "LogCatch",
@@ -51,6 +51,10 @@
       {
         "from": "NOTICE",
         "to": "NOTICE-LogCatch.txt"
+      },
+      {
+        "from": "dist/shell/LogCatch.Shell.exe",
+        "to": "LogCatch.Shell.exe"
       }
     ],
     "nsis": {

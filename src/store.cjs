@@ -1,13 +1,16 @@
-// 中文说明：后台 SQLite 工作线程，负责实时日志入库、查询重建、分页和任务版本管理。
+const L = require('./i18n.cjs').t;
+// 后台 SQLite 工作线程，负责实时日志入库、查询重建、分页和任务版本管理。
 // Storage worker: owns SQLite access and revision-scoped incremental queries.
 const { parentPort, workerData } = require('node:worker_threads');
 const { DatabaseSync } = require('node:sqlite');
+require('./i18n.cjs').setLanguage(workerData.language);
 const { normalizeRules, matches } = require('./core.cjs');
 const db = new DatabaseSync(workerData.path);
 db.exec(
   'PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA cache_size=-8192; PRAGMA journal_size_limit=8388608; CREATE TABLE IF NOT EXISTS logs(id INTEGER PRIMARY KEY, text TEXT NOT NULL, bytes INTEGER NOT NULL, matched INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS match_id ON logs(matched,id)',
 );
 let noteResolveToken = 0;
+const findTokens = new Map();
 let options = { regex: false, level: '' };
 let rules = [],
   mode = 'any',
@@ -34,17 +37,6 @@ files.onStateChange = () => {
       indexing: files.indexing,
     });
 };
-function trim() {
-  while (total > 250000 || bytes > 256 * 1024 * 1024) {
-    const old = db.prepare('SELECT id,bytes,matched FROM logs ORDER BY id LIMIT 2000').all();
-    if (!old.length) break;
-    db.prepare('DELETE FROM logs WHERE id<=?').run(old.at(-1).id);
-    total -= old.length;
-    bytes -= old.reduce((s, r) => s + r.bytes, 0);
-    evicted += old.length;
-    matchedTotal -= old.reduce((n, r) => n + r.matched, 0);
-  }
-}
 function reindex(version) {
   if (version !== revision) return;
   const rows = db
@@ -69,6 +61,8 @@ function reindex(version) {
       try {
         reindex(version);
       } catch (e) {
+        indexing = false;
+        parentPort.postMessage({ event: 'query-state', revision, indexing: false });
         parentPort.postMessage({ event: 'error', message: e.message });
       }
     });
@@ -82,6 +76,11 @@ parentPort.on('message', (msg) => {
     const { id } = msg;
     let type = msg.type,
       result;
+    if (type === 'language') {
+      require('./i18n.cjs').setLanguage(msg.language);
+      parentPort.postMessage({ id, result: true });
+      return;
+    }
     if (type === 'clear-live-only') {
       if (fileMode) {
         parentPort.postMessage({ id, result: { revision, annotationsOnly: true } });
@@ -97,7 +96,7 @@ parentPort.on('message', (msg) => {
       ((msg.filtered && ['export-all', 'clear-range'].includes(type)) ||
         (type === 'locate' && msg.direction))
     )
-      throw Error('当前没有筛选条件或命中结果');
+      throw Error(L('text0446'));
     if (type === 'cancel-query') {
       revision++;
       rules = [];
@@ -160,6 +159,28 @@ parentPort.on('message', (msg) => {
         .catch((e) => parentPort.postMessage({ id, error: e.message }));
       return;
     }
+    if (type === 'find-cancel') {
+      findTokens.set(msg.channel, (findTokens.get(msg.channel) || 0) + 1);
+      parentPort.postMessage({ id, result: true });
+      return;
+    }
+    if (type === 'find-global') {
+      const token = (findTokens.get(msg.channel) || 0) + 1;
+      findTokens.set(msg.channel, token);
+      const version = revision;
+      require('./global-find.cjs')
+        .findNearest({
+          db: fileMode ? files.db : db,
+          files,
+          fileMode,
+          ...msg,
+          isIndexing: () => (fileMode ? files.indexing : indexing),
+          cancelled: () => version !== revision || token !== findTokens.get(msg.channel),
+        })
+        .then((result) => parentPort.postMessage({ id, result: { ...result, revision: version } }))
+        .catch((error) => parentPort.postMessage({ id, error: error.message }));
+      return;
+    }
     if (type === 'find-page') {
       require('./find.cjs')
         .findRows(msg.rows, msg.query, msg.options || {})
@@ -168,9 +189,9 @@ parentPort.on('message', (msg) => {
       return;
     }
     if (type === 'clear-range') {
-      if (fileMode) throw Error('本地文件模式不能清理日志内容');
-      if (msg.revision !== revision) throw Error('日志源或查询已改变，请重新选择清理范围');
-      if (fileMode ? files.indexing : indexing) throw Error('请等待索引完成后清理');
+      if (fileMode) throw Error(L('text0447'));
+      if (msg.revision !== revision) throw Error(L('text0448'));
+      if (fileMode ? files.indexing : indexing) throw Error(L('text0449'));
       const removed = require('./clear.cjs').clearRange(
         fileMode ? files.db : db,
         fileMode ? 'lines' : 'logs',
@@ -197,7 +218,7 @@ parentPort.on('message', (msg) => {
       return;
     }
     if (type === 'export-all') {
-      if (fileMode ? files.indexing : indexing) throw Error('请等待索引完成后再导出全部页');
+      if (fileMode ? files.indexing : indexing) throw Error(L('text0450'));
       require('./exporter.cjs')
         .exportLogs({
           dbPath: workerData.path + (fileMode ? '.files' : ''),
@@ -276,7 +297,7 @@ parentPort.on('message', (msg) => {
             if (hits.length > 3) hits.shift();
           }
         }
-        trim();
+        // 实时日志按项目时长/磁盘上限停止；分页限制内存，不静默丢弃历史行。
         db.exec('COMMIT');
       } catch (e) {
         db.exec('ROLLBACK');
@@ -362,7 +383,7 @@ parentPort.on('message', (msg) => {
       evicted = 0;
       matchedTotal = 0;
       result = { revision };
-    } else throw Error('未知存储操作');
+    } else throw Error(L('text0451'));
     parentPort.postMessage({ id, result });
   } catch (e) {
     parentPort.postMessage({ id: msg.id, error: e.message });

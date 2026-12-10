@@ -1,4 +1,4 @@
-// 中文说明：自动查找 ADB/HDC 可执行文件并校验候选路径。
+// 自动查找 ADB/HDC 可执行文件并校验候选路径。
 const fs = require('node:fs');
 const path = require('node:path');
 async function isFile(file) {

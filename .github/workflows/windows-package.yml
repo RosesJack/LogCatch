@@ -1,4 +1,4 @@
-# 中文说明：仅手动触发 Windows 构建；可选择创建草稿，正式公开发布仍由维护者单独操作。
+# 仅手动触发 Windows 构建；可选择创建草稿，正式公开发布仍由维护者单独操作。
 name: Build Windows package
 on:
   workflow_dispatch:

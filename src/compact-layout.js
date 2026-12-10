@@ -1,4 +1,4 @@
-// 中文说明：紧凑工具栏与设备按钮行为，以及统一当前项目清理的界面入口。
+// 紧凑工具栏与设备按钮行为，以及统一当前项目清理的界面入口。
 (() => {
   // Reuse existing controls and event handlers; theme colors are untouched.
   const header = document.querySelector('header'),
@@ -7,7 +7,7 @@
   brand.append($('favorites-toggle'));
   const headerReading = document.createElement('div');
   headerReading.className = 'header-reading control-group';
-  headerReading.setAttribute('aria-label', '阅读布局与主题');
+  headerReading.setAttribute('aria-label', L('text0093'));
   headerReading.append($('reading-layout'), $('theme-toggle'), $('fullscreen'));
   actions.prepend(headerReading);
   const connection = document.querySelector('.connection'),
@@ -30,7 +30,7 @@
   const hitWrap = wrap.cloneNode(true),
     hitInput = hitWrap.querySelector('input');
   hitInput.id = 'reading-wrap-hit';
-  hitInput.setAttribute('aria-label', '命中结果自动换行');
+  hitInput.setAttribute('aria-label', L('text0094'));
   hitHead.querySelector('div').append(hitWrap);
   hitInput.onchange = () => {
     $('reading-wrap').checked = hitInput.checked;
@@ -59,11 +59,11 @@
   window.updateDeviceIcons = (stats) => {
     if (stats) fileMode = !!stats.fileMode;
     for (const [id, normal] of [
-      ['refresh', '刷新设备'],
-      ['start', '开始采集'],
-      ['stop', '停止采集'],
-      ['pause', paused ? '恢复显示' : '暂停显示'],
-      ['clear', '清理当前项目缓存'],
+      ['refresh', L('text0095')],
+      ['start', L('text0096')],
+      ['stop', L('text0097')],
+      ['pause', paused ? L('text0098') : L('text0099')],
+      ['clear', L('text0100')],
     ]) {
       const node = $(id),
         label = normal,
@@ -86,7 +86,7 @@
       if (!(await window.confirmCacheClear())) return;
       await api.clear({ confirmed: true });
       await window.reloadAnnotations?.();
-      notice('当前项目缓存已清理，日志、索引和标注已清空。');
+      notice(L('text0101'));
       scheduleRefresh();
     });
   window.updateDeviceIcons();

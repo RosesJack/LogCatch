@@ -1,4 +1,4 @@
-// 中文说明：回归验证：严格识别已知日志格式的级别，避免将任意正文误判为级别。
+// 回归验证：严格识别已知日志格式的级别，避免将任意正文误判为级别。
 const {_electron:electron}=require('@playwright/test');const assert=require('node:assert/strict');const fs=require('node:fs');const os=require('node:os');const path=require('node:path');
 (async()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'logcatch-severity-'));let app;try{
  app=await electron.launch({executablePath:process.env.LOGCATCH_EXECUTABLE,args:[...(process.env.LOGCATCH_EXECUTABLE?[]:['.']),`--user-data-dir=${dir}`]});const page=await app.firstWindow();await page.waitForSelector('#theme-toggle');

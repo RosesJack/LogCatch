@@ -1,4 +1,4 @@
-// 中文说明：标注点与气泡连线寻路，减少遮挡并支持直线或折线路径。
+// 标注点与气泡连线寻路，减少遮挡并支持直线或折线路径。
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.AnnotationRoute = factory();

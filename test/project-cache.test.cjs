@@ -1,4 +1,4 @@
-// 中文说明：回归验证：各实例项目的元数据、磁盘占用、安全清理和上次关闭项目记录。
+// 回归验证：各实例项目的元数据、磁盘占用、安全清理和上次关闭项目记录。
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {ProjectCache}=require('../src/project-cache.cjs');
 test('projects measure caches independently and cleaning preserves settings and source files',async()=>{
