@@ -589,8 +589,8 @@
   "page0064": "保存整组条件及颜色，也会包含输入框中尚未追加的关键词。",
   "page0065": "查找名称、关键词或描述…",
   "page0066": "查找收藏",
-  "preferences1": "语言与采集上限",
-  "preferences2": "偏好设置",
+  "preferences1": "语言和偏好设置",
+  "preferences2": "语言和偏好设置",
   "preferences3": "界面语言",
   "preferences4": "每项目最长采集时间（小时）",
   "preferences5": "每项目最大空间（GiB）",
@@ -610,5 +610,10 @@
   "findSpacingMismatch": "无完全匹配 · 注意连续空格",
   "findSpacingHint": "已查找本窗口全部页，发现空格数量不同的相似内容。普通模式精确匹配空格；可复制原文，或使用正则 \\s+ 匹配连续空白。",
   "findAcrossPagesHint": "按 Enter 或点击右侧放大镜执行，编辑内容或选项不会自动查找。范围为本窗口全部页，可前后循环；普通模式精确匹配空格数量。",
-  "findReady": "按 Enter 或点击搜索执行查找"
+  "findReady": "按 Enter 或点击搜索执行查找",
+  "manualSearch": "搜索执行方式",
+  "searchElapsed": "搜索",
+  "loadElapsed": "加载",
+  "searchAutomatic": "自动搜索",
+  "searchManual": "手动（回车或搜索）"
 }

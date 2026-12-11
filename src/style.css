@@ -4929,3 +4929,66 @@ body .page-find .page-find-search {
 body .page-find .page-find-search:is(:hover, :focus-visible, :active) {
   color: var(--ui-accent);
 }
+
+/* 偏好设置统一为左侧说明、右侧控件，小窗口允许描述换行。 */
+#preferences-dialog {
+  width: min(560px, calc(100vw - 40px));
+  box-sizing: border-box;
+}
+#preferences-dialog label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(130px, 42%);
+  gap: 16px;
+}
+#preferences-dialog label :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+#preferences-dialog strong {
+  font-size: 1.12em;
+}
+#preferences-status:empty {
+  display: none;
+}
+/* 所有自绘下拉行共用主题高亮，键盘焦点与鼠标指向一致。 */
+body
+  :is(.compact-menu, .search-history-menu, .process-popup, .copy-menu)
+  button:not(:disabled):is(:hover, :focus-visible) {
+  background: var(--ui-raised);
+  color: var(--ui-accent);
+  transform: none;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+/* 可定制原生下拉保留键盘选择及 change 事件，选项直接跟随当前主题。 */
+@supports (appearance: base-select) {
+  select,
+  select::picker(select) {
+    appearance: base-select;
+  }
+  .icon-select select::picker-icon {
+    display: none;
+  }
+  select::picker(select) {
+    background: var(--ui-surface);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-border);
+    border-radius: 7px;
+    padding: 4px;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+  select option {
+    padding: 7px 10px;
+    border-radius: 4px;
+  }
+  select option:is(:hover, :focus-visible) {
+    background: var(--ui-raised);
+    color: var(--ui-accent);
+  }
+  select option:checked {
+    color: var(--ui-accent);
+  }
+}

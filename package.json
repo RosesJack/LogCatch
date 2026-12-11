@@ -42,7 +42,7 @@
     "portable": {
       "artifactName": "LogCatch-${version}.exe"
     },
-    "compression": "store",
+    "compression": "maximum",
     "extraResources": [
       {
         "from": "LICENSE",

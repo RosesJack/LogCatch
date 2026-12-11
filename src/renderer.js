@@ -188,6 +188,11 @@ function renderRules() {
   );
 }
 async function apply(explicitSearch = false) {
+  if (window.manualSearch && explicitSearch !== true) {
+    dirtyRules = true;
+    return;
+  }
+  window.searchStartedAt = performance.now();
   queryAutoSwitch = false;
   const hasConditions = !!(
     rules.some((r) => !r.disabled) ||
@@ -250,7 +255,7 @@ async function apply(explicitSearch = false) {
   notice(L('text0298'));
   await tick();
 }
-function addKeyword(replace) {
+function addKeyword(replace, submit = true) {
   const text = $('keyword').value.trim();
   if (text) {
     api['search-history']({ text })
@@ -265,9 +270,9 @@ function addKeyword(replace) {
     $('keyword').value = '';
     renderRules();
   }
-  action(() => apply(true));
+  action(() => apply(submit));
 }
-$('add').onclick = () => addKeyword(false);
+$('add').onclick = () => addKeyword(false, !window.manualSearch);
 $('keyword').onkeydown = (e) => {
   if (e.key === 'Enter') addKeyword(false);
 };
@@ -943,7 +948,7 @@ function closeCopyMenu() {
 for (const name of ['all', 'hit']) {
   const body = $(name + '-body');
   body.tabIndex = 0;
-  body.title = L('text0345');
+
   body.setAttribute('aria-label', name === 'all' ? L('text0346') : L('text0347'));
   const button = document.createElement('button');
   button.id = name + '-copy';

@@ -1,6 +1,11 @@
 // 搜索进度展示、取消任务及完成/错误时的加载状态复位。
 (() => {
-  let scanning = false;
+  let scanning = false,
+    started = 0,
+    wasRunning = false,
+    wasScanning = false;
+  const timing = document.createElement('span');
+  document.querySelector('.statusbar').append(timing);
   const task = document.createElement('div');
   task.id = 'search-task';
   task.hidden = true;
@@ -10,6 +15,15 @@
     scanning = !!stats.scanning;
     $('search-task-cancel').title = scanning ? L('cancelLoading') : L('cancelSearch');
     const running = stats.scanning || (stats.queryRunning ?? stats.indexing);
+    if (running && !wasRunning) started = performance.now();
+    if (!running && wasRunning) {
+      const elapsed =
+        (performance.now() - (wasScanning ? started : window.searchStartedAt || started)) / 1000;
+      timing.textContent =
+        (wasScanning ? L('loadElapsed') : L('searchElapsed')) + ' ' + elapsed.toFixed(2) + ' s';
+    }
+    wasRunning = !!running;
+    if (running) wasScanning = !!stats.scanning;
     task.hidden = !running;
     if (!running) return;
     const total = stats.queryTotal || 0,

@@ -1159,11 +1159,19 @@ app.whenReady().then(async () => {
         );
       }
     }
+    if (typeof value?.manualSearch === 'boolean') {
+      settings.manualSearch = value.manualSearch;
+      save();
+    }
     if (value?.queryColor && /^#[0-9a-f]{6}$/i.test(value.queryColor)) {
       settings.queryColor = value.queryColor;
       save();
     }
-    return { language: settings.language || 'zh-CN', queryColor: settings.queryColor || '#ff0000' };
+    return {
+      manualSearch: !!settings.manualSearch,
+      language: settings.language || 'zh-CN',
+      queryColor: settings.queryColor || '#ff0000',
+    };
   });
   ipcMain.handle('stats', async () => {
     await storageReady;

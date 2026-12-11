@@ -1,6 +1,6 @@
 {
-  "preferences1": "Language and capture limits",
-  "preferences2": "Preferences",
+  "preferences1": "Language and preferences",
+  "preferences2": "Language and preferences",
   "preferences3": "Language",
   "preferences4": "Maximum capture time per project (hours)",
   "preferences5": "Maximum project size (GiB)",
@@ -20,5 +20,10 @@
   "findSpacingMismatch": "No exact match · Check repeated spaces",
   "findSpacingHint": "All pages in this panel were searched. Similar text has different spacing. Literal search matches spaces exactly. Copy the original text, or use regex \\s+ for whitespace.",
   "findAcrossPagesHint": "Press Enter or click the magnifier to search. Editing text or options does not run a search. Searches all pages in this panel with wraparound; literal search matches spaces exactly.",
-  "findReady": "Press Enter or click Search"
+  "findReady": "Press Enter or click Search",
+  "manualSearch": "Search mode",
+  "searchElapsed": "Search",
+  "loadElapsed": "Load",
+  "searchAutomatic": "Automatic",
+  "searchManual": "Manual (Enter or Search)"
 }

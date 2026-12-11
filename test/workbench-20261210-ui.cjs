@@ -155,7 +155,7 @@ const assert = require('node:assert/strict');
       await p.locator('#keyword').getAttribute('placeholder'),
       'Keyword, Enter to search',
     );
-    assert.equal(await p.locator('#preferences-open').textContent(), 'Language and capture limits');
+    assert.equal(await p.locator('#preferences-open').textContent(), 'Language and preferences');
     assert.equal(
       await p.locator('#all-body').evaluate((node) => getComputedStyle(node).backgroundColor),
       'rgb(255, 255, 255)',
@@ -173,3 +173,4 @@ const assert = require('node:assert/strict');
   console.error(error);
   process.exitCode = 1;
 });
+
