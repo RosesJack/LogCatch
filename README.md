@@ -6,9 +6,9 @@ Windows 上的 Android / HarmonyOS NEXT 实时日志与大文件日志查看工�
 
 ## 下载
 
-当前正式版：**v1.18.10 · 2026-12-11 · Windows x64**。
+当前正式版：**v1.18.11 · 2026-12-12 · Windows x64**。
 
-[下载最新正式版安装包](https://github.com/RosesJack/LogCatch/releases/latest/download/LogCatch-Setup-1.18.10.exe) · [发布说明和历史版本](https://github.com/RosesJack/LogCatch/releases)
+[下载最新正式版安装包](https://github.com/RosesJack/LogCatch/releases/latest/download/LogCatch-Setup-1.18.11.exe) · [发布说明和历史版本](https://github.com/RosesJack/LogCatch/releases)
 
 安装向导包含协议阅读与同意页面，支持选择目录。应用启动后检查更新，每天最多提醒一次；更新下载可取消。下载至更新缓存，校验后启动安装向导，新版成功启动后清理安装包。
 
@@ -22,6 +22,10 @@ Windows 上的 Android / HarmonyOS NEXT 实时日志与大文件日志查看工�
 - 每个实例拥有独立的日志缓存、索引和标注；主题、收藏、搜索历史和快捷键设置共用。实时项目恢复历史日志，不自动开始采集。
 
 ## 搜索与筛选
+
+- 支持自动搜索和手动提交两种模式：默认修改条件立即查询；在“语言和偏好设置”中选择手动模式后，追加、编辑条件仅更新条件，按 Enter 或点击搜索才执行。
+- 底部显示搜索与本地文件加载完成耗时。大型多文件的普通关键词查询使用原生扫描快路径；复杂条件保留原有匹配引擎。
+
 
 - 最多 30 个关键词，每个关键词可以指定颜色，支持 AND / OR、正则表达式、区分大小写、全词匹配和日志级别筛选。
 - 级别按 V / D / I / W / E / F 阈值筛选，例如 D 包含 Debug 及以上级别。仅对明确识别出的日志格式和级别使用级别颜色，支持自定义及重置。

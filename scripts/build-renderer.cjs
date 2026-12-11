@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 function build() {
   require('./build-shell.cjs')();
+  require('./build-native.cjs')();
   require('./build-locales.cjs')();
   const root = path.join(__dirname, '..', 'src');
   const files = [

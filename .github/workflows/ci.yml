@@ -32,6 +32,7 @@ jobs:
         timeout-minutes: 6
         run: ./scripts/setup-electron-ci.ps1
       - run: npm run format:check
+      - run: node scripts/build-native.cjs
       - run: npm test
       - run: node scripts/build-renderer.cjs
       - name: Windows UI regression

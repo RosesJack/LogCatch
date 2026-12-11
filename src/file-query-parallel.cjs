@@ -20,9 +20,12 @@ async function scan(index, options, generation) {
     while (cursor < tasks.length && generation === index.generation) {
       const task = tasks[cursor++];
       await new Promise((resolve, reject) => {
-        const worker = new Worker(require.resolve('./file-query-worker.cjs'), {
-          workerData: { ...task, options, language: require('./i18n.cjs').language() },
-        });
+        const native = require('./native-query.cjs');
+        const worker = native.supported(options)
+          ? native.create({ ...task, options })
+          : new Worker(require.resolve('./file-query-worker.cjs'), {
+              workerData: { ...task, options, language: require('./i18n.cjs').language() },
+            });
         workers.add(worker);
         let done = false;
         worker.on('message', (message) => {
